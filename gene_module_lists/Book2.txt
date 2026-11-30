@@ -1,0 +1,304 @@
+MaSC_Bpro_Saeki	Basal_Saeki	LP_Saeki	LAlv_Saeki	LHpro_Saeki	LHor_Saeki
+Rbp1	Krt14	Hmgb2	Spp1	Upk3a	Ly6d
+Serpinf1	Krt17	2810417H13Rik	Trf	2810417H13Rik	Gpx3
+Igfbp2	Cxcl14	Stmn1	Lalba	Ube2c	Ptn
+Crispld2	Tpm2	H2afz	Csn1s2a	Cited1	Cited1
+Serpinb11	Tagln	Birc5	Csn3	Hmgb2	Stc2
+Col4a1	Cnn1	Ube2c	Csn2	Areg	Areg
+Emid1	Acta2	Wfdc18	Plet1	Birc5	Wfdc2
+1600014C10Rik	Myl9	Car2	Ltf	H2afz	Prlr
+Fst	Slpi	Tuba1b	Cst3	Plac8	Fgg
+Il17b	Apoe	Csn1s1	Cd14	Cdk1	Tmed3
+Lgals7	Postn	Dbi	Cxcl2	Ranbp1	Fgb
+Emb	Sparc	Tubb5	Lrg1	Stmn1	Glul
+Ppic	Csrp1	Cdk1	Cxcl1	Crym	Krt7
+Hmgn2	Vim	Ranbp1	Csn1s1	Cenpa	Cdo1
+Fabp5	Socs3	Sat1	Mfge8	Tubb5	Ly6a
+H2afz	Krt5	Cdc20	Wfdc18	Crip1	Tspan13
+Apoc1	Lgals1	Tyms	Lcn2	Fgb	Cxcl15
+Fbln2	Ifitm3	Cenpa	Mgst1	Pbk	Gipc2
+Stmn1	1500015O10Rik	Spc24	Csf3	Cdo1	Cldn10
+Serpinh1	Myh11	Kcnn4	Slc28a3	Rrm2	Krt19
+A230065H16Rik	Cald1	Pbk	Apod	Hist1h2ap	AW112010
+Hmgb2	Mylk	Ran	Cck	Wfdc2	Tmem56
+Cenpa	1600014C10Rik	Ccnb2	Plin2	Phgdh	Tspan1
+Wif1	Ctsl	Dctpp1	Cd81	Hint1	Phyh
+Lmo1	Gas1	Anp32b	Fcgbp	Ccnb2	Hist1h2bc
+Ccnd2	Rbpms	Hmgb1	Aldoc	Tyms	Fam25c
+Cdkn1c	Prss23	Hmgn2	Efhd2	Tk1	Tph1
+Tmsb10	Tuba1a	Csn2	Itm2b	H2afx	Fam69a
+Col4a2	Krt15	Smc4	Folr1	S100a6	Tmem158
+2810417H13Rik	Icam1	Ogfrl1	Btn1a1	Cdc20	Nupr1
+Ube2c	Igfbp7	Cdca8	Atp6v1b1	Tuba1b	Capsl
+1500015O10Rik	Ctgf	Top2a	Ppp1r2	Dut	Dnajc12
+Spon2	Palld	Ccnd1	Igfbp5	Cks1b	Gadd45g
+Pdpn	Marcksl1	Cks1b	Lipa	Cks2	Psmb8
+Igfbp3	Sfn	Tk1	Elf5	Il33	S100a6
+Igfbp4	Tpm1	Csn3	Ifrd1	Nme1	Cystm1
+Dut	Perp	Nme1	Clu	2700094K13Rik	Arg1
+Krt23	Cotl1	Plb1	Ctsh	AW112010	Upk3a
+Ran	Pxdc1	Lsm2	Tspan8	Hmgn2	Fxyd2
+Col9a2	Actg2	Mcm6	Hp	Dynlt1f	Cd164
+Cotl1	Serpinh1	Ccdc34	Nfkbia	Tmem54	Aqp5
+Mia	Il17b	Phlda1	Bglap3	Ran	Arg2
+Sostdc1	Arc	Mgst1	Muc15	Spc24	Klf2
+Csrp2	Pdlim3	H2afx	Ier5	Pttg1	Il33
+Mdk	Lhfp	Rrm2	Plb1	Wfdc12	Nek7
+Apoe	Zfp36l1	Gmnn	Phlda1	Tmsb4x	F3
+Mgp	Tsc22d1	Pradc1	Dusp5	Top2a	Plac8
+Cnn2	Adamts1	Dut	Cyr61	Gmnn	Tmsb4x
+Tubb5	Spon2	Hist1h2ap	Rhov	Mrpl18	Tgm2
+Rrm2	Fam101b	Erh	Klf6	Cdca3	Cldn4
+2700094K13Rik	Dusp1	Muc15	Lbp	R3hdml	Crym
+Odc1	Lgals7	Crabp2	Aldh1a3	Psmb8	Ido1
+Pgam1	Eln	Prim1	Cyb5a	Tubg1	Krt18
+Perp	Actn1	Nusap1	Car2	B2m	Tmprss2
+Vwa1	Selm	Dek	Cp	Ccnb1	Lgals3
+Hmgb1	Oxtr	Prdx4	Txnip	Cdca8	Crip1
+Phlda3	Flna	Rfc4	Coq10b	Fam25c	Slc12a2
+Tuba1b	Ckb	Ppp1r2	Lurap1l	Dnajc9	Sprr1a
+Cks1b	Tubb6	Pgp	Clic6	Cthrc1	Col8a1
+S100a10	Nop58	Csn1s2a	Cldn3	Hn1	Cd24a
+Vcan	Hspb1	Klk10	Scd1	Mif	Id3
+Gm33651	Rcan1	Snrpd1	Tubb2a	Erh	Cd82
+Rcn3	Vwa1	Fen1	Plscr2	Rps18-ps3	R3hdml
+Etv4	Sphk1	Dnajc9	Dbi	Dctpp1	Cxcl17
+Siva1	Cpne8	Glycam1	Gm13889	Gapdh	Acot1
+Hspe1	Igfbp2	Rspo1	Wisp2	Cenpm	Clca3a2
+Ppia	Smtn	Cldn7	Wfdc3	Mcm6	Fuca1
+Sparc	Bdnf	Lig1	Epcam	Snrpd1	Hist1h1c
+Col9a3	Angptl4	Mrpl18	Slc25a33	Hba-a1	Krt8
+Tpm1	Rnase4	Smc2	Lao1	Gins2	Iigp1
+Cdk4	Lmod1	Tipin	Serinc3	Ube2s	Dkkl1
+Col9a1	Fblim1	G0s2	C530043A13Rik	S100a14	Tap2
+Npm3	Gem	Mki67	Ier3	Psmb9	Sox9
+Lmo4	Bgn	Cks2	Sepp1	Arl6ip1	Gsr
+Dcn	Alpl	H2afv	Chka	Krt19	Mboat1
+Actb	Rcn3	Plin2	Ramp1	Siva1	Cd164l2
+Tinagl1	Myc	Cdca3	Ehf	Dtymk	H1f0
+Cdk1	Lamb3	Dtymk	Cldn7	H2afv	Tmem176a
+Pdgfa	Dll1	Hspd1	Ceacam1	Pir	Anxa1
+Dctpp1	Maff	Racgap1	Zfp36l2	Ccdc34	Fam43a
+Htra1	Tppp3	Elf5	Crabp2	Ppa1	Tmem86a
+Erh	Pros1	Ccnb1	Smpdl3a	Pcna	Aoc1
+Dusp6	Fhod3	Knstrn	Lypd3	Gsr	Hmgcs2
+Wnt6	Igfbp3	Pmf1	Cbr2	Krt7	Gpsm3
+Ube2s	Pdlim4	Mcm7	Dcxr	Gltp	Mtmr7
+Gapdh	Thbs1	Rrm1	Dmkn	Lig1	Ktn1
+Serpine2	Fam129a	Atp5g1	Ptges	Tipin	B2m
+Sdpr	Pmp22	Ube2s	Arrdc4	Snrpa1	Dcn
+Moxd1	Tshz2	Nrm	Trim46	Ptma	Slc5a5
+Rtn1	Cnn2	Mif	Gde1	Cldn10	Gadd45a
+Ranbp1	Dnajb1	Tmem238	1810011O10Rik	Mcm7	Slc5a6
+Bmp7	Hacd1	Acat1	Chil1	Nusap1	Agps
+Col18a1	Wif1	Pcna	Wnt5b	Grb14	Pnrc1
+Mest	Mdk	Hspe1	Hexb	Lsm2	Avpi1
+Cenpm	Lmo1	Cenpm	Hey1	Itih2	Vmp1
+Hacd1	Gadd45b	Tacc3	Hbegf	Id3	Pir
+Cdc20	Tiparp	Mcm5	Tsc22d3	Ddx39	Psmb9
+Tyms	Tgfb1i1	Hmgn5	Tob1	Pmf1	Cyp3a57
+Srm	Timp3	Lyar	Xbp1	Cdk4	Prom1
+Nme1	Gsn	Ptma	Ceacam10	Gipc2	Col6a3
+Atp2b1	Gas6	Rfc5	Zc3h12a	Rfc2	Gng12
+Tubb6	Hspa2	Ddx39	Spns3	Sprr2a3	Tacstd2
+Krt15	Plpp3	Npm3	Klk10	Prim1	Chchd10
+Mif	Gja1	Ccna2	Kcnn4	Chchd10	Slc7a2
+Sbspon	Nexn	Pttg1	Gch1	Spc25	Man1a
+Pttg1	Egr2	Hmgb3	Hilpda	Arg2	Msx2
+Spc24	Ackr3	Nap1l1	Tgfb3	Rrm1	Gdpd1
+Cks2	Hspa1a	Cdk4	Errfi1	Smc2	Gm4951
+Smc4	Rbp1	Tmpo	Krt18	Rfc4	Ly6e
+Npm1	Pde4b	Ppia	Ndrg1	Smc4	Hdac11
+Dtymk	Bambi	Fam3c	Id1	Tacc3	Fgfr2
+Col16a1	Msn	Mcm3	Gm2a	Asf1b	Agtr1a
+Nrg1	Junb	Cmas	Pgp	Atp5g1	Alcam
+Rps12	Egr1	Nucks1	Rftn1	Slpi	Cldn6
+Crlf1	Pltp	Hat1	Ogfrl1	H1f0	Wnt5a
+Ccnb2	Hsp90aa1	Siva1	Fam110a	Tubb4b	Vill
+Plpp1	Mt1	Tpx2	Scnn1b	Dpy30	Cthrc1
+Hist1h2ap	Tfap2c	Psat1	Sqstm1	Slbp	Ctnnbl1
+Pbk	Cxcl12	Rfc2	Slc39a14	Dynlt1a	Prr15l
+Flna	Pdpn	Folr1	Barx2	Ppia	Enho
+Ccnb1	Chil1	Prc1	Muc1	Nudcd2	Anxa3
+Slc25a5	Mt2	Tubb4b	Irx3	Mcm5	Tuba8
+Eno1	Col17a1	Cenpw	Cpe	Cenpw	Ang5
+Fscn1	Plpp1	Gm266	Cmas	Gclm	Podxl
+Lyar	Sdpr	Dynll2	Cldn1	Knstrn	Got1
+Psph	Rasl11a	Ehf	Krt8	Mcm2	2610305D13Rik
+Cryab	Scn7a	Cenpf	Rora	Nrm	Bcl2l14
+Ldhb	Fbxo32	Rpa2	Arhgef6	Ccnd1	Tmem159
+Id4	Tm4sf1	Syce2	Slc15a2	Gdpd1	Hba-a1
+Ccdc34	Fbxl22	Snrpa1	Crem	Rpl27-ps3	Tmem54
+Actg2	Mme	Cenpe	Tm4sf1	Lsm3	Phgdh
+Hspd1	Kitl	Cldn3	Prdx4	Pgam1	Zbtb8a
+Cda	Dpysl3	Slc25a5	Kcnk5	Rfc5	Krt6a
+Acta2	Plat	Slbp	Ctsc	Tmem56	Mlph
+Banf1	Ldhb	Melk	Tbcc	Banf1	Arl6ip1
+Nap1l1	Cda	Plscr1	Btg2	Mis18a	Dgki
+Akr1b3	Phlda3	Nfkbia	Ier2	Cmc2	Smagp
+Pthlh	Fst	Npm1	Fam3c	Hmgcs2	Dgat2
+H2afv	Aebp1	Aurkb	Arl4a	Chaf1b	Ang4
+Dek	Tinagl1	Cib1	Col9a1	Mrpl34	Lmo7
+Anp32b	Mgp	Lockd	Cd55	Ly6a	Adam10
+Fbln7	S100a10	Ctsh	Plscr1	Racgap1	Wfdc12
+Cald1	Hspa8	Rps18-ps3	Jund	Kpna2	Rasd1
+Rnase4	Tuba1c	Gins2	C3	Rtp4	Alg14
+Tipin	Nr4a1	Dpy30	Ccrl2	Sox9	H2-K1
+Hint1	Col16a1	Trim46	Trib1	Mcm3	Trp53inp1
+Smc2	Fstl1	Dynlt1f	Cytip	Ube2t	Reg3g
+Birc5	Col14a1	Gapdh	Edn1	Rpa3	Pdlim2
+Ddx39	Gm21190	Ppa1	Atp1b1	Kif22	Ly6k
+Phgdh	Col4a2	Trim47	Cel	Tspan13	Cdk19
+Shisa8	Fos	Asf1b	Trps1	Avpi1	Clip4
+Snrpa1	Matn4	Hint1	Tnfaip2	Tacstd2	S100a14
+Psat1	Ccl2	Ska1	Usp2	Anxa3	Foxa1
+Dnajc9	Errfi1	Cel	Trim47	Mboat1	Tead2
+Tnfrsf18	Tpbg	Hells	Foxi1	Hat1	Cib1
+Mthfd2	Ptpre	Pold2	Elf3	Cystm1	Abcc3
+Tk1	Sgk1	Usp1	Slc1a1	Slc25a5	Cd320
+Bambi	Col9a2	Pdlim1	Tacstd2	H2-K1	Cysrt1
+Nudcd2	Irf1	Lsm3	Pdlim1	Apitd1	Lasp1
+Snrpd1	Hspa5	Mcm2	Pkib	Aurkb	Folr2
+Fhl2	Slc1a5	Hmmr	Plk3	Prc1	Cldn3
+Selm	Pgf	Nasp	Mcl1	Hspd1	Bik
+Chadl	Csrnp1	Banf1	Lpin1	Snrpe	Gclc
+Lsm2	Sema3c	Fcgbp	Atp2b1	Lsm5	Cd200
+Slc7a5	Hspb8	Spc25	Anxa8	Hells	Bst2
+Atp5g1	Rgs10	Cmc2	Tnf	Cisd3	Gm26532
+Bok	Prr7	Hn1	Rnf125	Tmpo	Fam174b
+Thbs1	Dnajb9	Eif4ebp1	Sat1	Hmgb1	Sprr2a3
+H2afx	Cryab	Lsm5	Anpep	Nucks1	Itih2
+Matn2	Pdgfa	Plet1	Klf5	Cenph	Pgr
+Gjb3	Fmod	Plscr2	Nus1	Cib1	Qsox1
+Celf2	Crispld2	Ckap2l	Anxa1	Nap1l1	Rasgrf1
+Kdelr2	Ltbp2	Fabp5	Lif	Mki67	Acsbg1
+Opcml	Col4a1	Chaf1b	Lgals3	Manf	Emp1
+Col14a1	Nbl1	Cdt1	Hes1	Rad51	Kif5c
+Pycard	Nkd1	Tcf19	Smox	Dhfr	Rbm20
+Acat1	Cdkn1a	Haus4	Kit	Lyar	Nrxn3
+S100a16	Ak1	Slc28a3	Ppp2ca	Wnt5a	Ecm1
+Myl9	Sbspon	Fkbp11	Klk11	Tpx2	Dhrs3
+Nr4a1	Gpsm2	2700094K13Rik	Nfib	Agps	Plk2
+Arhgdib	Meg3	Atp6v1c2	Ly6e	Anp32b	Hist1h4i
+Fstl1	Wnt10a	Mis18a	Anxa2	Cenpe	Cldn7
+Dpysl3	Bhlhe40	Ezh2	Cldn4	Agtr1a	Piezo2
+Rpl27-ps3	Cav1	Hsp90aa1	Srxn1	Plk1	Hes1
+Tacc3	Mmp2	Alyref	Tubb2b	Fen1	Jun
+Lsm3	Kctd4	Lmnb1	Pim1	Ccna2	Sgms2
+Fam101b	Gfra2	Rps12	Chst1	Pold2	Prom2
+Pold2	Mat2a	Srm	Depdc7	Cldn4	Grb14
+Knstrn	Speer4e	Col9a1	Nfkbiz	Bst2	Epcam
+Ncoa7	Serpina3n	Tspan8	Mat2a	Klf2	Gclm
+Manf	Rnd3	Rbp7	Arl4d	Hmmr	Kank3
+Ppa1	Rai2	Fdps	Pdzk1ip1	Stc2	Cisd3
+Rps18-ps3	Klf4	Apitd1	Slc25a25	Inhba	Wnt4
+Egr4	Trp63	Tsc22d3	Reep5	Aurka	Tox2
+Lsm5	Synm	Rad51	Tnk2	Ezh2	Gsn
+Slc1a3	Lifr	Shcbp1	Maff	Mad2l1	BC030870
+Rrm1	Col12a1	Cenpp	Egln3	Taf10	Ecscr
+Impa2	Emid1	Zfp36l2	Dusp14	Hspe1	Fam84a
+Nrep	Cacna2d1	Dhfr	Zfp36	Acot1	Manba
+Gjb4	Cdc42ep3	Nudcd2	Sox10	Isg15	Atf3
+Pcna	Cadm1	Hist1h1b	Ncald	Phyh	Inppl1
+Ccna2	Krt23	Gjb2	Sdc4	2610305D13Rik	Gata3
+Lhfp	Cd59a	Cenph	Lmna	Gatm	AI413582
+Cdca3	Prkcdbp	Lurap1l	Agt	Alcam	Anxa2
+Marcksl1	Lama3	Snrpe	Cited2	Haus4	Krt4
+Snrpe	Actb	Barx2	Cxcl16	Gale	Nipal1
+Cenpw	Pmepa1	Kpna2	Irx1	Cldn3	Batf
+Gsta4	Pla2g7	Manf	Xdh	Cd320	Aqp3
+Sdc1	Serpine1	Tnfaip2	Frat2	Tcf19	Gale
+Snai2	Ptrf	Rps26-ps1	Fosl1	Akr1b3	Hs3st6
+Gja1	Id2	Nmral1	Gas6		Wnt7b
+Slc6a15	Hmox1	Wnt5b	Saa1		Rab27b
+Adamts18	Scx	Cxcl10			Ube2q2
+Col11a1	Col9a3	Kif22			Ffar4
+Trp63	Ccnd2	Ung			Ctsr
+Hmgb3	Vcam1	Rpa3			
+Osr1	Mzt2	Uhrf1			
+Mrpl18	Matn2	Atp6v1b1			
+Lmnb1	Ccl7	Dtl			
+Slbp	Apoc1	Cenpu			
+Rgs2	Tgfbr3	Fam20a			
+Cenpf	Chadl	Mrpl34			
+Cnih2	Sfrp1	Rad21			
+Sema3b	Osr1	Kif20b			
+Ccnd1	Fermt1	Aldh1a3			
+Col7a1	Arl4c	Aurka			
+Adamts1	Tmsb10	Psmb9			
+Tmpo	Gm12216	Ckap2			
+Fmod	Map1b	Bex1			
+Nasp	Fosl1	Lbp			
+	Iffo2	Cd81			
+	Socs1	Kcnk5			
+	Tenm2				
+	Nfil3				
+	Bok				
+	Ppp1r14a				
+	Nr4a2				
+	Emb				
+	Fosb				
+	Htra1				
+	Herpud1				
+	Trib1				
+	Id4				
+	Adm				
+	Ppic				
+	Spry1				
+	Rtn1				
+	Rem2				
+	Cited2				
+	Moxd1				
+	Rgcc				
+	Dusp6				
+	Zfp36l2				
+	Adamts4				
+	Egfl6				
+	Col18a1				
+	Lmo4				
+	Slco2a1				
+	Pvrl1				
+	4930523C07Rik				
+	Creb5				
+	Nrg1				
+	Vsnl1				
+	Gjb3				
+	Hsph1				
+	1200007C13Rik				
+	Sostdc1				
+	Ribc1				
+	Ankrd1				
+	Ier2				
+	Fam46b				
+	Pgm5				
+	Ikzf4				
+	Tnfsf9				
+	Nnat				
+	Mef2c				
+	Fhl2				
+	Panx1				
+	Col7a1				
+	Tubb2a				
+	Gjb4				
+	Lmna				
+	Btg2				
+	Dek				
+	Bmp7				
+	Flnc				
+	Krt42				
+	Rgs2				
+	Wnt6				
+	Fzd7				
+	Pik3r1				
+	Tns1				
+	Rhob				
+	Dlk2				
+	Cebpb				
+	Zfp36				
+	Pdk4				
+	Cnksr3				
+	Rdh10				
+	Mtss1				
+	Cdkn2d				
+	Fscn1				
+	Rasl12				
