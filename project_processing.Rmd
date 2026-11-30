@@ -1,0 +1,1649 @@
+---
+title: "Lambert_scRNA_MammaryTumor_AlcoholExposure"
+output: 
+  html_notebook:
+    code_folding: hide
+    toc: true
+    toc_float: true
+---
+
+## Library loading
+
+```{r Libraries,  warning=FALSE, message=FALSE, fig.align="center",results='hide'}
+knitr::opts_chunk$set(echo = FALSE)
+library(knitr)
+library(tidyverse)
+library(tibble)
+library(dplyr)
+library(hdf5r)
+library(cowplot)
+library(ggplot2)
+library(ggalt)
+library(ggrepel)
+library(ggpubr)
+library(Matrix)
+library(purrr)
+library(reshape2)
+library(RColorBrewer)
+library(patchwork)
+library(magrittr)
+library(clustree)
+library(Matrix.utils)
+library(DT)
+library(Seurat)
+library(S4Vectors)
+library(scRNAseq)
+library(SeuratWrappers)
+library(SingleCellExperiment)
+library(dittoSeq)
+library(scDataviz)
+library(DropletQC)
+library(scCustomize)
+library(glmGamPoi)
+library(VAM)
+library(monocle3)
+library(velocyto.R)
+library(slingshot)
+library(SingleR)
+library(DoubletFinder)
+library(SoupX)
+library(apeglm)
+library(scater)
+library(magrittr)
+library(pheatmap)
+library(DESeq2)
+library(edgeR)
+library(EnhancedVolcano)
+library(PCAtools)
+library(clusterProfiler)
+
+#Not in base image but used here
+devtools::install_github("FelixTheStudent/cellpypes")
+library(cellpypes)
+
+BiocManager::install("scDblFinder")
+library(scDblFinder)
+
+options(future.globals.maxSize=100000*1024^2)
+```
+
+## Sample ingress
+
+To load the samples into R, we first start with the raw matrix files from the cellranger pipeline. 
+
+```{r Ingress, warning=FALSE, message=FALSE, fig.align="center",results='hide', fig.height = 16, fig.width = 10}
+###########################
+#AF1x
+## Import the raw 10X file
+AF1x.raw <- Read10X_h5(filename='./input_data/AF1x.h5', use.names=T, unique.features = T)
+AF1x <- CreateSeuratObject(AF1x.raw, min.features=2)
+counts <- GetAssayData(object = AF1x, slot = "counts")
+nonzero <- counts > 0
+keep_genes <- Matrix::rowSums(nonzero) >= 10
+filtered_counts <- counts[keep_genes, ]
+AF1x <- CreateSeuratObject(filtered_counts, meta.data=AF1x@meta.data, project='AF1x', assay='RNA')
+AF1x@meta.data$samp <- 'AF1x'
+AF1x@meta.data$group <- 'Alcohol'
+AF1x.raw <- AF1x
+AF1x[['percent.mito']] <- PercentageFeatureSet(AF1x, pattern='^mt-')
+AF1x[['percent.ribo']] <- PercentageFeatureSet(AF1x,pattern='^Rp[sl][[:digit:]]')
+AF1x[['percent.hb']] <- PercentageFeatureSet(AF1x, pattern = "^hbb|hba")
+
+###########################
+#CF1x
+## Import the raw 10X file
+CF1x.raw <- Read10X_h5(filename='./input_data/CF1x.h5', use.names=T, unique.features = T)
+CF1x <- CreateSeuratObject(CF1x.raw, min.features=2)
+counts <- GetAssayData(object = CF1x, slot = "counts")
+nonzero <- counts > 0
+keep_genes <- Matrix::rowSums(nonzero) >= 10
+filtered_counts <- counts[keep_genes, ]
+CF1x <- CreateSeuratObject(filtered_counts, meta.data=CF1x@meta.data, project='CF1x', assay='RNA')
+CF1x@meta.data$samp <- 'CF1x'
+CF1x@meta.data$group <- 'Control'
+CF1x.raw <- CF1x
+CF1x[['percent.mito']] <- PercentageFeatureSet(CF1x, pattern='^mt-')
+CF1x[['percent.ribo']] <- PercentageFeatureSet(CF1x,pattern='^Rp[sl][[:digit:]]')
+CF1x[['percent.hb']] <- PercentageFeatureSet(CF1x, pattern = "^hbb|hba")
+
+###########################
+#AF3
+## Import the raw 10X file
+AF3.raw <- Read10X_h5(filename='./input_data/AF3.h5', use.names=T, unique.features = T)
+AF3 <- CreateSeuratObject(AF3.raw, min.features=2)
+counts <- GetAssayData(object = AF3, slot = "counts")
+nonzero <- counts > 0
+keep_genes <- Matrix::rowSums(nonzero) >= 10
+filtered_counts <- counts[keep_genes, ]
+AF3 <- CreateSeuratObject(filtered_counts, meta.data=AF3@meta.data, project='AF3', assay='RNA')
+AF3@meta.data$samp <- 'AF3'
+AF3@meta.data$group <- 'Alcohol'
+AF3.raw <- AF3
+AF3[['percent.mito']] <- PercentageFeatureSet(AF3, pattern='^mt-')
+AF3[['percent.ribo']] <- PercentageFeatureSet(AF3,pattern='^Rp[sl][[:digit:]]')
+AF3[['percent.hb']] <- PercentageFeatureSet(AF3, pattern = "^hbb|hba")
+
+###########################
+#CF3
+## Import the raw 10X file
+CF3.raw <- Read10X_h5(filename='./input_data/CF3.h5', use.names=T, unique.features = T)
+CF3 <- CreateSeuratObject(CF3.raw, min.features=2)
+counts <- GetAssayData(object = CF3, slot = "counts")
+nonzero <- counts > 0
+keep_genes <- Matrix::rowSums(nonzero) >= 10
+filtered_counts <- counts[keep_genes, ]
+CF3 <- CreateSeuratObject(filtered_counts, meta.data=CF3@meta.data, project='CF3', assay='RNA')
+CF3@meta.data$samp <- 'CF3'
+CF3@meta.data$group <- 'Control'
+CF3.raw <- CF3
+CF3[['percent.mito']] <- PercentageFeatureSet(CF3, pattern='^mt-')
+CF3[['percent.ribo']] <- PercentageFeatureSet(CF3,pattern='^Rp[sl][[:digit:]]')
+CF3[['percent.hb']] <- PercentageFeatureSet(CF3, pattern = "^hbb|hba")
+
+###########################
+#AF4
+## Import the raw 10X file
+AF4.raw <- Read10X_h5(filename='./input_data/AF4.h5', use.names=T, unique.features = T)
+AF4 <- CreateSeuratObject(AF4.raw, min.features=2)
+counts <- GetAssayData(object = AF4, slot = "counts")
+nonzero <- counts > 0
+keep_genes <- Matrix::rowSums(nonzero) >= 10
+filtered_counts <- counts[keep_genes, ]
+AF4 <- CreateSeuratObject(filtered_counts, meta.data=AF4@meta.data, project='AF4', assay='RNA')
+AF4@meta.data$samp <- 'AF4'
+AF4@meta.data$group <- 'Alcohol'
+AF4.raw <- AF4
+AF4[['percent.mito']] <- PercentageFeatureSet(AF4, pattern='^mt-')
+AF4[['percent.ribo']] <- PercentageFeatureSet(AF4,pattern='^Rp[sl][[:digit:]]')
+AF4[['percent.hb']] <- PercentageFeatureSet(AF4, pattern = "^hbb|hba")
+
+###########################
+#CF4
+## Import the raw 10X file
+CF4.raw <- Read10X_h5(filename='./input_data/CF4.h5', use.names=T, unique.features = T)
+CF4 <- CreateSeuratObject(CF4.raw, min.features=2)
+counts <- GetAssayData(object = CF4, slot = "counts")
+nonzero <- counts > 0
+keep_genes <- Matrix::rowSums(nonzero) >= 10
+filtered_counts <- counts[keep_genes, ]
+CF4 <- CreateSeuratObject(filtered_counts, meta.data=CF4@meta.data, project='CF4', assay='RNA')
+CF4@meta.data$samp <- 'CF4'
+CF4@meta.data$group <- 'Control'
+CF4.raw <- CF4
+CF4[['percent.mito']] <- PercentageFeatureSet(CF4, pattern='^mt-')
+CF4[['percent.ribo']] <- PercentageFeatureSet(CF4,pattern='^Rp[sl][[:digit:]]')
+CF4[['percent.hb']] <- PercentageFeatureSet(CF4, pattern = "^hbb|hba")
+
+#Merge them together for quick visualization
+merged_prefilt <- merge(CF1x, c(CF3,CF4,AF1x,AF3,AF4))
+
+#Make a quick plot of the input QC
+prefilt_plot <- VlnPlot(merged_prefilt, features=c('nFeature_RNA','nCount_RNA','percent.mito','percent.ribo','percent.hb'), ncol=1, raster=F)
+
+prefilt_plot
+```
+
+### Filtering
+
+```{r Filter, warning=FALSE, message=FALSE, fig.align="center",results='hide', fig.height = 16, fig.width = 10}
+# Remove all GEMs with >10000 features, strong likelihood of homotypic doublets
+# Remove all GEMs with <100 features, likely noise
+# Remove all GEMs with <1000 counts of RNA, low capture GEMs
+# Remove all GEMs with >10% mitochondrial content, likely dead/dying cells
+# Remove all GEMs with >45% ribosomal and 20% hemoglobin- likely just mess GEMs
+CF4 <- subset (CF4, subset= nFeature_RNA < 10000 & percent.mito < 10 & percent.ribo < 45 & nCount_RNA > 1000 & nFeature_RNA > 100 & percent.hb < 20)
+AF4 <- subset (AF4, subset= nFeature_RNA < 10000 & percent.mito < 10 & percent.ribo < 45 & nCount_RNA > 1000 & nFeature_RNA > 100 & percent.hb < 20)
+CF1x <- subset (CF1x, subset= nFeature_RNA < 10000 & percent.mito < 10 & percent.ribo < 45 & nCount_RNA > 1000 & nFeature_RNA > 100 & percent.hb < 20)
+AF1x <- subset (AF1x, subset= nFeature_RNA < 10000 & percent.mito < 10 & percent.ribo < 45 & nCount_RNA > 1000 & nFeature_RNA > 100 & percent.hb < 20)
+CF3 <- subset (CF3, subset= nFeature_RNA < 10000 & percent.mito < 10 & percent.ribo < 45 & nCount_RNA > 1000 & nFeature_RNA > 100 & percent.hb < 20)
+AF3 <- subset (AF3, subset= nFeature_RNA < 10000 & percent.mito < 10 & percent.ribo < 45 & nCount_RNA > 1000 & nFeature_RNA > 100 & percent.hb < 20)
+
+#Merge them together for quick visualization
+merged_postfilt <- merge(CF1x, c(CF3,CF4,AF1x,AF3,AF4))
+
+#Make a quick plot of the input QC
+postfilt_plot <- VlnPlot(merged_postfilt, features=c('nFeature_RNA','nCount_RNA','percent.mito','percent.ribo','percent.hb'), ncol=1, raster=F)
+
+postfilt_plot
+```
+
+## Normalization and regression
+
+Now we get into normalizing the samples, regressing non-viable data, and preparing the samples for integration. 
+
+```{r Normalization, warning=FALSE, message=FALSE, fig.align="center", results='hide'}
+samplelist <- c(AF4, AF1x, AF3, CF4, CF1x, CF3)
+
+for(i in 1:length(samplelist)){
+  #We use glmGamPoi as the method to accelerate this process
+  samplelist[[i]] <- SCTransform(samplelist[[i]], vars.to.regress=c('percent.mito','percent.ribo'), verbose=FALSE, method='glmGamPoi')
+  #Run PCA on each sample as well for rPCA later
+  samplelist[[i]] <- RunPCA(samplelist[[i]])
+  
+  sce <- as.SingleCellExperiment(samplelist[[i]])
+  sce = scDblFinder(sce)
+  doublet_score <- sce$scDblFinder.score
+  doublet_class <- sce$scDblFinder.class
+  
+  samplelist[[i]][['scDoubletFinder_Score']] <- doublet_score
+  samplelist[[i]][['scDoubletFinder_Class']] <- doublet_class
+}
+
+```
+
+## Integration
+
+Integration is a key step in combining the datasets, especially with a multi-platform study. This methodology identifies anchor points in the data to align the cells across samples. 
+
+```{r Integration, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 12, fig.width = 10}
+combined.features <- SelectIntegrationFeatures(object.list=samplelist, nfeatures=3000)
+combined.list <- PrepSCTIntegration(object.list=samplelist, anchor.features=combined.features, verbose=FALSE)
+combined.anchors <- FindIntegrationAnchors(object.list=combined.list, normalization.method='SCT', anchor.features=combined.features, verbose=FALSE, reduction='rpca')
+combined <- IntegrateData(anchorset=combined.anchors, normalization.method='SCT')
+
+combined <- RunPCA(combined, verbose=FALSE, npcs=40)
+combined <- FindNeighbors(combined, reduction='pca', dims=1:40) 
+combined <- RunUMAP(combined, reduction='pca', dims=1:40)
+resolutions <- c(0.2, 0.3, 0.4, 0.5, 0.6, 0.7,0.8, 0.9,1)
+combined <- FindClusters(combined, resolution=c(resolutions), graph = "integrated_snn")
+
+plot_grid(DimPlot(combined, group.by='integrated_snn_res.0.2', label=T) + NoLegend(),
+          DimPlot(combined, group.by='integrated_snn_res.0.3', label=T) + NoLegend(),
+          DimPlot(combined, group.by='integrated_snn_res.0.4', label=T) + NoLegend(),
+          DimPlot(combined, group.by='integrated_snn_res.0.5', label=T) + NoLegend(),
+          DimPlot(combined, group.by='integrated_snn_res.0.6', label=T) + NoLegend(),
+          DimPlot(combined, group.by='integrated_snn_res.0.7', label=T) + NoLegend(),
+          DimPlot(combined, group.by='integrated_snn_res.0.8', label=T) + NoLegend(),
+          DimPlot(combined, group.by='integrated_snn_res.0.9', label=T) + NoLegend(),
+          DimPlot(combined, group.by='integrated_snn_res.1', label=T) + NoLegend(),
+          ncol=3
+          )
+```
+#### UMAP plots 
+
+```{r SampDim, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 12, fig.width = 12}
+gc()
+#Define the default resolution and plot it out
+DefaultAssay(combined) <- 'SCT'
+Idents(combined) <- 'integrated_snn_res.0.2'
+combined[['seurat_clusters']] <- Idents(combined)
+
+DimPlot(combined, group.by='seurat_clusters', label=T, pt.size=1.5, label.size = 8)
+
+DimPlot(combined, group.by='seurat_clusters', split.by='samp', label=T, pt.size=1.5, ncol=2) + NoLegend()
+
+DimPlot(combined, split.by='group', label=T, pt.size=1.5, label.size = 8) + NoLegend()
+```
+
+## Combined cluster markers
+```{r comb_cluster_markers, warning=FALSE, message=FALSE, results='hide'}
+
+Idents(combined) <- 'seurat_clusters'
+combined <- PrepSCTFindMarkers(combined)
+markers <- FindAllMarkers(combined, only.pos=T, min.diff.pct = 0.4)
+datatable(markers)
+```
+
+##Combined "Markers for Cell type Annotations" Violin plot
+```{r}
+jpeg('./combined_markers.jpg',height=1600, width=800)
+VlnPlot(combined, features=c('Ube2c','Top2a','Mcm2','Mki67','Cd19','Cd3e','Cd4','Cd68','Csf1r','Itgam','Ptprc','Cdh5','Selp','Pecam1','Pdgfrb','Col6a2','Col3a1','Col1a1','Erbb2','Prlr','Pgr','Esr1','Gata3','Foxa1','Cited1','Mboat1','Stc2','Ly6d','Krt19','Krt18','Krt8','Itgb3','Wfdc3','Folr1','Lalba','Elf5','Aldh1a3','Krt6a','Tcf1','Trp63','Adgra3','Cdh3','Col17a1','Id4','Acta2','Krt17','Krt14','Krt5','Itgb1','Itga6','Cd24a','Epcam'), stack=TRUE, sort=FALSE, flip=TRUE,group.by='seurat_clusters') + theme(legend.position='none')
+dev.off()
+```
+##############################################################################################################################
+### Reclustering 1 - removing multiplets (16,18,19)
+```{r ReCluster, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 12, fig.width = 10}
+Idents(combined) <- 'seurat_clusters'
+recluster_pop <- subset(combined, idents=c(0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,17)) 
+#Define the default assay as RNA for the breakdown step. Later steps will fail if the default assay would be digested. 
+DefaultAssay(recluster_pop) <- 'RNA'
+recluster_pop <- DietSeurat(recluster_pop, assays='RNA')
+#Breakdown your object back into single samples, and renormalize accordingly to just those cells. 
+recluster_pop.list <- SplitObject(recluster_pop, split.by='samp')
+for (i in 1:length(recluster_pop.list)){
+  recluster_pop.list[[i]] <- SCTransform(recluster_pop.list[[i]], vars.to.regress=c('percent.mito','percent.ribo'),verbose=FALSE)
+  recluster_pop.list[[i]] <- RunPCA(recluster_pop.list[[i]], verbose=F)
+}
+
+#Perform your integration again as you would before. 
+recluster_pop.features <- SelectIntegrationFeatures(object.list=recluster_pop.list, nfeatures=3000);
+recluster_pop.list <- PrepSCTIntegration(object.list=recluster_pop.list, anchor.features=recluster_pop.features, verbose=FALSE);
+recluster_pop.anchors <- FindIntegrationAnchors(object.list=recluster_pop.list, normalization.method='SCT', anchor.features=recluster_pop.features, verbose=FALSE, reduction='rpca');
+recluster_pop <- IntegrateData(anchorset=recluster_pop.anchors, normalization.method='SCT')
+
+#And rerun your clustering. Resolution is generally lower, but you can adjust as normal. 
+recluster_pop <- RunPCA(recluster_pop, verbose=FALSE, npcs=30);
+recluster_pop <- RunUMAP(recluster_pop, reduction='pca', dims=1:20); 
+recluster_pop <- FindNeighbors(recluster_pop, reduction='pca', dims=1:20); 
+recluster_pop <- FindClusters(recluster_pop,resolution=0.3); 
+
+DefaultAssay(recluster_pop) <- 'SCT'
+```
+### Recluster plots
+Integrated plot
+```{r ReCluster_intPlot, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 10, fig.width = 14}
+jpeg('./UMAP_recluster1.jpg',height=1200, width=1200)
+DimPlot(recluster_pop, group.by='seurat_clusters', label=T, label.size=9, pt.size=1.5) + NoLegend()
+dev.off()
+```
+#separated by sample plot
+```{r ReCluster_sampPlot, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 12, fig.width = 10}
+jpeg('./UMAP_recluster1_sample.jpg',height=1200, width=1200)
+DimPlot(recluster_pop, group.by='seurat_clusters', split.by='samp', label=T, label.size=9, pt.size=1.5, ncol=3) + NoLegend()
+dev.off()
+```
+#separated by group plot
+```{r ReCluster_groupPlot, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 12, fig.width = 13}
+jpeg('./UMAP_recluster1_group.jpg',height=1200, width=1200)
+DimPlot(recluster_pop, group.by='seurat_clusters', split.by='group', label=T, label.size=8, pt.size=1.5, ncol=2) + NoLegend()
+dev.off()
+```
+##############################################################################################################################
+#### Reclustering 2 - removing multiplets (19, 20) from whole-tumor recluster 1
+```{r Recluster2, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 12, fig.width = 10}
+dir.create('./recluster2')
+Idents(recluster_pop) <- 'seurat_clusters'
+recluster2_pop <- subset(recluster_pop, idents=c(0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18)) 
+#Define the default assay as RNA for the breakdown step. Later steps will fail if the default assay would be digested. 
+DefaultAssay(recluster2_pop) <- 'RNA'
+recluster2_pop <- DietSeurat(recluster2_pop, assays='RNA')
+#Breakdown your object back into single samples, and renormalize accordingly to just those cells. 
+recluster2_pop.list <- SplitObject(recluster2_pop, split.by='samp')
+for (i in 1:length(recluster2_pop.list)){
+  recluster2_pop.list[[i]] <- SCTransform(recluster2_pop.list[[i]], vars.to.regress=c('percent.mito','percent.ribo'),verbose=FALSE)
+  recluster2_pop.list[[i]] <- RunPCA(recluster2_pop.list[[i]], verbose=F)
+}
+
+#Perform your integration again as you would before. 
+recluster2_pop.features <- SelectIntegrationFeatures(object.list=recluster2_pop.list, nfeatures=3000);
+recluster2_pop.list <- PrepSCTIntegration(object.list=recluster2_pop.list, anchor.features=recluster2_pop.features, verbose=FALSE);
+recluster2_pop.anchors <- FindIntegrationAnchors(object.list=recluster2_pop.list, normalization.method='SCT', anchor.features=recluster2_pop.features, verbose=FALSE, reduction='rpca');
+recluster2_pop <- IntegrateData(anchorset=recluster2_pop.anchors, normalization.method='SCT')
+
+#And rerun your clustering. Resolution is generally lower, but you can adjust as normal. 
+recluster2_pop <- RunPCA(recluster2_pop, verbose=FALSE, npcs=30);
+recluster2_pop <- RunUMAP(recluster2_pop, reduction='pca', dims=1:20); 
+recluster2_pop <- FindNeighbors(recluster2_pop, reduction='pca', dims=1:20); 
+recluster2_pop <- FindClusters(recluster2_pop,resolution=0.3); 
+
+DefaultAssay(recluster2_pop) <- 'SCT'
+```
+
+### Recluster2 plots
+Integrated plot (manuscript Figure 1)
+```{r Recluster2_intPlot, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 10, fig.width = 14}
+jpeg('./recluster2/recluster2_UMAP.jpg',height=1200, width=1200)
+DimPlot(recluster2_pop, group.by='seurat_clusters', label=T, label.size=9, pt.size=1.5) + NoLegend()
+dev.off()
+```
+
+#separated by sample plot
+```{r Recluster2_sampPlot, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 12, fig.width = 10}
+jpeg('./recluster2/recluster2_UMAP_sample.jpg',height=1200, width=1200)
+DimPlot(recluster2_pop, group.by='seurat_clusters', split.by='samp', label=T, label.size=9, pt.size=1.5, ncol=3) + NoLegend()
+dev.off()
+```
+#separated by group plot
+```{r Recluster2_groupPlot, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 12, fig.width = 13}
+jpeg('./recluster2/recluster2_UMAP_group.jpg',height=1200, width=1200)
+DimPlot(recluster2_pop, group.by='seurat_clusters', split.by='group', label=T, label.size=8, pt.size=1.5, ncol=2) + NoLegend()
+dev.off()
+```
+
+##Recluster2 "Markers for Cell type Annotations" Violin plots
+```{r}
+jpeg('./recluster2/recluster2_green_list_markers.jpg',height=1600, width=800)
+VlnPlot(recluster2_pop, features=c('Ube2c','Top2a','Mki67','Cd19','Cd3e','Ly6g','Ms4a7','Fcer1g','Cd68','Csf1r','Adgre1','Itgam','Ptprc','Cdh5','Selp','Pecam1','Pdgfrb','Col6a2','Col3a1','Col1a1','Prlr','Pgr','Esr1','Areg','Cited1','Stc2','Foxa1','Ly6d','Mboat1','Krt19','Krt18','Krt8','Itga2','Spp1','Csn3','Csn1s2a','Wap','Lalba','Ly6e','Ly6a','Cd14','Elf5','Aldh1a3','Krt6a','Trp63','Adgra3','Cdh3','Col17a1','Id4','Acta2','Krt17','Krt14','Krt5','Cdh1','Cd24a','Epcam'), stack=TRUE, sort=FALSE, flip=TRUE,group.by='seurat_clusters') + theme(legend.position='none')
+dev.off()
+
+jpeg('./recluster2/recluster2_orange_list_markers.jpg',height=1600, width=800)
+VlnPlot(recluster2_pop, features=c('Lrrc15', 'Il1b', 'Il1a', 'H2-Ab1', 'H2-Aa', 'H2-Eb1',	'H2-Eb2',	'H2-Ea',	'Cd74',	'Pdpn',	'Ccl7',	'Ccl2',	'Cxcl5',	'Nox4',	'Cdh11',	'Myl9',	'Cald1',	'Adam12',	'Cthrc1',	'Postn',	'Acta2', 'Penk',	'Col15a1',	'Cd34',	'Ly6a',	'Ly6c1',	'Dpp4',	'Pi16',	'Dcn',	'Col3a1',	'Sparc',	'Dpt',	'Pdgfra'), stack=TRUE, sort=FALSE, flip=TRUE,group.by='seurat_clusters') + theme(legend.position='none')
+dev.off()
+
+jpeg('./recluster2/recluster2_pink_list_markers.jpg',height=1600, width=800)
+VlnPlot(recluster2_pop, features=c('Sox4',	'Sox11',	'Sox12',	'Tert',	'Notch2',	'Krt17',	'Tnfrsf11a',	'Oct4',	'Nanog',	'Twist2',	'Twist1',	'Zeb2',	'Zeb1',	'Snai2',	'Snai1',	'Slpi',	'Serpine2',	'Arnt',	'Hif1a',	'Epha2',	'Tfpi',	'Tie1',	'Lamc2',	'Cdh5',	'Timp1',	'Plaur',	'Ezr',	'Met',	'Cd44',	'Prom1',	'Cd34',	'Pecam1',	'Emcn',	'Kdr',	'Cldn5',	'Flt1',	'Egfl7',	'Cspg4',	'Abcc9',	'Ifitm1',	'Higd1b',	'Mfge8',	'Rgs5',	'Myh11',	'Msln'), stack=TRUE, sort=FALSE, flip=TRUE,group.by='seurat_clusters') + theme(legend.position='none')
+dev.off()
+
+jpeg('./recluster2/recluster2_blue_list_markers.jpg',height=1600, width=800)
+VlnPlot(recluster2_pop, features=c('Sdc1','Tnfrsf17','Pou2af1','Ebf1','Cd19','Nkg7','Klrk1','Ncr1','Klrb1c','Lck','Lat','Cd3g','Cd3d','Cd3e','Mrc1','Cd163','Nos2','Cd80','Cd86','Sirpa','Clec9a','Xcr1','Cd83','Itgax','Bst2','Siglech','Plbd1','Batf3','H2-Eb1','H2-Ab1','Ctss','Arg1','Ly6c1','Fcer2a','Kit','Fcer1a','Fcer1a','Ear1','Prg2','Siglecf','Ccr3','Hdc','S100a9','S100a8','Cd177','Ncf1','Chil3','Ly6g','Ly6c2','Cxcl10','Il1rn','Cd14','Adgre1','Itgam'), stack=TRUE, sort=FALSE, flip=TRUE,group.by='seurat_clusters') + theme(legend.position='none')
+dev.off()
+
+jpeg('./recluster2/recluster2_purple_list_markers.jpg',height=1600, width=800)
+VlnPlot(recluster2_pop, features=c('Tigit', 'Tox', 'Havcr2',	'Pdcd1',	'Tcf7',	'Il7r',	'Cd44',	'Foxp1',	'Sell',	'Il2ra',	'Cd69',	'Trac',	'Prf1',	'Gzmb',	'Cd8a',	'Il22',	'Ahr',	'Il21',	'Cxcr5',	'Bcl6',	'Il9',	'Spi1',	'Tgfb1',	'Il10',	'Stat5a',	'Ebi3',	'Il12a',	'Itgb8',	'Maf',	'Ctla4',	'Ikzf2',	'Il2ra',	'Foxp3',	'Il17a',	'Rorc',	'Il4',	'Gata3',	'Ifng',	'Tbx21',	'Cd4',	'Pdcd1',	'Cd274',	'Ido1',	'Arg1',	'Ccl22',	'Ccl21'), stack=TRUE, sort=FALSE, flip=TRUE,group.by='seurat_clusters') + theme(legend.position='none')
+dev.off()
+```
+
+##Recluster2 "Gene module" Violin plot 
+```{r}
+Idents(recluster2_pop) <- 'seurat_clusters'
+modules <- read.table('./Book1.txt',sep='\t', header=T)
+dir.create('./recluster2/recluster2_modules')
+for (module in names(modules)){
+  test <- AddModuleScore(recluster2_pop, features=list(modules[[paste(module)]]), name=paste(module), ctrl=100)
+  p <- VlnPlot(test, features=c(paste0(module,'1')),pt.size=0)
+  jpeg(paste0('./recluster2/recluster2_modules/',paste(module),'.jpg'),height=800, width=800)
+  print(p)
+  dev.off()
+}
+```
+
+##Recluster2 "Gene module" Violin plot Epithelial subtypes
+```{r}
+Idents(recluster2_pop) <- 'seurat_clusters'
+modules <- read.table('./Book2.txt',sep='\t', header=T)
+dir.create('./recluster2/recluster2_modules2')
+for (module in names(modules)){
+  test <- AddModuleScore(recluster2_pop, features=list(modules[[paste(module)]]), name=paste(module), ctrl=100)
+  p <- VlnPlot(test, features=c(paste0(module,'1')),pt.size=0)
+  jpeg(paste0('./recluster2/recluster2_modules2/',paste(module),'.jpg'),height=800, width=800)
+  print(p)
+  dev.off()
+}
+```
+##Recluster 2 Dotplot
+```{r RR2_Dotplot, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 20, fig.width = 8}
+jpeg('./recluster2/recluster2_dotplot_whole_tumor_markers.jpg',height=2200, width=1000)
+
+DotPlot(recluster2_pop, features = c("Ube2c",	"Top2a",	"Mki67",	"Prf1",	"Gzmb",	"Klrk1",	"Cd19",	"Cd3e",	"H2-Ab1",	"H2-Aa",	"Batf3",	"Ms4a7",	"Adgre1",	"Itgam",	"Ptprc", "Cdh5",	"Cd34",	"Pecam1",	"Pdgfrb",	"Pdgfra", "Vim",	"Col3a1",	"Col1a1",	"Prlr",	"Pgr",	"Esr1",	"Stc2",	"Areg",	"Rcan1",	"Fxyd2",	"Wnt4",	"Foxa1",	"Cited1",	"Mboat1",	"Wap", "Spp1",	"Csn1s2a",	"Itga2",	"Csn2",	"Csn1s1",	"Lalba",	"Tet2",	"Cd14",	"Elf5",	"Aldh1a3",	"Krt19",	"Krt18",	"Krt8",	"Krt6a",	"Trp63",	"Adgra3",	"Etv5",	"Pdpn",	"Cdh3",	"Col17a1",	"Id4",	"Acta2",	"Krt17",	"Krt14",	"Krt5",	"Cdh1",	"Cd24a",	"Epcam"), group.by = "seurat_clusters", dot.scale = 10) + theme(axis.title.x=element_blank(), axis.title.y=element_blank(), axis.text=element_text(size=22), axis.title=element_text(size=26), legend.title=element_text(size=20), legend.text=element_text(size=14)) + coord_flip()
+dev.off()
+```
+
+## Recluster 2 Population shifts - Differential composition
+```{r Popshifts_reclus2, warning=FALSE, message=FALSE, fig.align="center",results='hide'}
+recluster2_pop <- readRDS("./recluster2_seurat_obj.rds")
+
+dir.create('PopShifts_recluster2');
+Idents(recluster2_pop) <- 'seurat_clusters'
+
+recluster2_pop$samp <- gsub("_","", as.character(recluster2_pop$samp))
+Idents(recluster2_pop) <- 'samp'
+recluster2_pop[['sample_id']] <- Idents(recluster2_pop)
+Idents(recluster2_pop) <- 'seurat_clusters'
+
+Idents(recluster2_pop) <- 'group'
+recluster2_pop[['group_id']] <- Idents(recluster2_pop)
+Idents(recluster2_pop) <- 'seurat_clusters'
+
+metadata <- recluster2_pop@meta.data
+metadata$cluster_id <- factor(recluster2_pop@active.ident)
+
+counts <- table(Idents(recluster2_pop), recluster2_pop$samp)
+counts <- prop.table(counts, margin=2)*100
+
+sigcounts <- data.frame(matrix(ncol=2,nrow=0)); colnames(sigcounts) <- c('cluster','pval')
+
+temp <- as.data.frame(t(counts))
+names(temp) <- c('sample_id','cluster_id','Freq')
+temp$sample_id <- gsub("_","", as.character(temp$sample_id))
+
+temp <-merge(temp, metadata %>% select(sample_id, group_id), by='sample_id') %>% distinct(sample_id, cluster_id,.keep_all=TRUE)
+
+countsA_de <- as.data.frame(table(Idents(recluster2_pop), recluster2_pop$samp))
+countsA_de <- spread(countsA_de, Var2, Freq)
+countsA_de$rn <- gsub("\\+","", as.character(countsA_de$Var1))
+countsA_de$rn <- gsub(" ","", as.character(countsA_de$rn))
+countsA_de <- countsA_de %>% select(-c('Var1')) %>% column_to_rownames('rn')
+
+temp2 <- temp %>% distinct(sample_id, .keep_all=TRUE) %>% select(sample_id, group_id) %>% column_to_rownames('sample_id')
+
+dds <- DESeqDataSetFromMatrix(countsA_de, 
+                              colData = temp2, 
+                              design = ~group_id)
+    
+
+dds <- DESeq(dds)
+compares <- list(
+      list('Alcohol','Control')
+    )   
+
+for(co in compares){
+  run <- try({
+    contrast <- c("group_id", co[[1]], co[[2]])
+    res <- results(dds, 
+        contrast = contrast,
+        alpha = 0.05)
+
+    res <- lfcShrink(dds, 
+        contrast =  contrast,
+        res=res,type="normal") 
+    
+    res <- res[order(res$padj),]
+
+    res_tbl <- res %>%
+        data.frame() %>%
+        rownames_to_column(var="gene") %>%
+        as_tibble()
+    
+    write.csv(res_tbl,
+            paste0("./PopShifts_recluster2/", co[[1]], "_vs_", co[[2]], "_pairwise_popultion_shifts.csv"),
+            quote = FALSE, 
+            row.names = FALSE)
+    
+  })
+  if(inherits(run, 'try-error')) {
+    next
+  }
+}
+
+write.csv(countsA_de, file='./PopShifts_recluster2/counts_per_cluster.csv')
+for(i in unique(temp$cluster_id)){
+  jpeg(paste0('./PopShifts_recluster2/cell_proportion_boxplot_RR2_C',i,'.jpg'),height=800, width=800)
+  p <- ggplot(temp[temp$cluster_id==paste(i),], aes(x=group_id, y=Freq)) + geom_boxplot(fill='#A4A4A4', color="black")+theme_classic() + labs(y="Cell proportion per sample (%)", x="Group") + theme(axis.text.x = element_text(angle = 45, hjust=1), text=element_text(size=20))
+  print(p)
+  dev.off()
+}
+
+##############################
+counts <- table(Idents(recluster2_pop), recluster2_pop$samp)
+counts <- prop.table(counts, margin=2)*100
+
+#Organize the dataframe for easy plotting
+df <- as.data.frame.matrix(counts) 
+df$cluster <- rownames(df)
+df <- df %>% gather(., treatment, props, AF1x:CF4, factor_key=T) 
+
+comp_plot <- ggplot(df, aes(x=treatment, y=props, fill=cluster)) + geom_bar(stat='identity', color='black') + theme_minimal() + labs(title='Composition breakdown per sample',x='',y='Ratio of cells in sample', fill='Cluster ID') + theme(text=element_text(size=20), axis.text.x = element_text(angle = 315))
+
+jpeg('./PopShifts_recluster2/composition_breakdown_plot_annotations.jpg', height=800, width=800)
+comp_plot
+dev.off()
+```
+## RR2 Pseudobulk
+```{r Pseudobulk_RR2, warning=FALSE, message=FALSE, fig.align="center",results='hide'}
+dir.create('./recluster2/pseudobulk_RR2/')
+dir.create('./recluster2/pseudobulk_RR2/counts')
+
+recluster2_pop$samp <- gsub("_","", as.character(recluster2_pop$samp))
+Idents(recluster2_pop) <- 'samp'
+recluster2_pop[['sample_id']] <- Idents(recluster2_pop)
+Idents(recluster2_pop) <- 'seurat_clusters'
+
+Idents(recluster2_pop) <- 'group'
+recluster2_pop[['group_id']] <- Idents(recluster2_pop)
+Idents(recluster2_pop) <- 'seurat_clusters'
+
+counts <- recluster2_pop@assays$RNA@counts
+metadata <- recluster2_pop@meta.data
+metadata$cluster_id <- factor(recluster2_pop@active.ident)
+sce <- SingleCellExperiment(assays=list(counts=counts), colData=metadata)
+groups <- colData(sce, c("cluster_id", "sample_id"))
+
+kids <- purrr::set_names(levels(sce$cluster_id))
+
+nk <- length(kids)
+
+sids <- purrr::set_names(levels(sce$sample_id))
+
+ns <- length(sids)
+
+n_cells <- as.numeric(table(sce$sample_id))
+
+m <- match(sids, sce$sample_id)
+
+ei <- data.frame(colData(sce)[m, ], 
+    n_cells, row.names = NULL) %>% 
+    select(-"cluster_id")
+
+groups <- colData(sce)[, c("cluster_id", "sample_id")]
+
+pb <- aggregate.Matrix(t(counts(sce)), 
+    groupings = groups, fun = "sum") 
+
+splitf <- sapply(stringr::str_split(rownames(pb), 
+                                    pattern = "_",  
+                                    n = 2), 
+                 `[`, 1)
+
+pb <- split.data.frame(pb, 
+                       factor(splitf)) %>%
+        lapply(function(u) 
+                set_colnames(t(u), 
+                             stringr::str_extract(rownames(u), "(?<=_)[:alnum:]+")))
+
+get_sample_ids <- function(x){
+        pb[[x]] %>%
+                colnames()
+}
+
+de_samples <- map(1:length(kids), get_sample_ids) %>%
+        unlist()
+
+samples_list <- map(1:length(kids), get_sample_ids)
+
+get_cluster_ids <- function(x){
+        rep(names(pb)[x], 
+            each = length(samples_list[[x]]))
+}
+
+de_cluster_ids <- map(1:length(kids), get_cluster_ids) %>%
+        unlist()
+
+
+gg_df <- data.frame(cluster_id = de_cluster_ids,
+                    sample_id = de_samples)
+
+gg_df <- left_join(gg_df, ei[, c("sample_id", "group_id")]) 
+
+
+metadata <- gg_df %>%
+        dplyr::select(cluster_id, sample_id, group_id) 
+
+clusters <- unique(metadata$cluster_id)
+for(i in clusters){
+    cluster_metadata <- metadata[which(metadata$cluster_id == paste(i)), ]
+    rownames(cluster_metadata) <- cluster_metadata$sample_id
+    counts <- pb[[paste(i)]]
+    cluster_counts <- data.frame(counts[, which(colnames(counts) %in% rownames(cluster_metadata))])
+    all(rownames(cluster_metadata) == colnames(cluster_counts))    
+    dds <- DESeqDataSetFromMatrix(cluster_counts, 
+                              colData = cluster_metadata, 
+                              design = ~ group_id)
+    dds <- DESeq(dds)
+    vst <- DESeq2::varianceStabilizingTransformation(dds, blind=TRUE)
+    mat <- assay(vst)
+
+    compares <- list(
+      list('Alcohol','Control')
+      
+    )
+    
+    for(co in compares){
+      run <- try({
+        contrast <- c("group_id", co[[1]], co[[2]])
+        res <- results(dds, 
+            contrast = contrast,
+            alpha = 0.05)
+    
+        res <- lfcShrink(dds, 
+            contrast =  contrast,
+            res=res,type="normal") 
+        
+        res <- res[order(res$padj),]
+    
+        res_tbl <- res %>%
+            data.frame() %>%
+            rownames_to_column(var="gene") %>%
+            as_tibble()
+        
+        assign(paste0("EpiStrR1_C", i, "_", co[[1]], "_vs_", co[[2]]), res_tbl)
+        jpeg(paste0("./recluster2/pseudobulk_RR2/","volcano_RR2_whole_tumor_C", i, "_", co[[1]], "_vs_", co[[2]], ".jpg"), height=800, width=1000)
+        p <- EnhancedVolcano(res_tbl,
+                             lab=as.character(res_tbl$gene),
+                             title=paste0(i, " ", co[[1]], " vs ", co[[2]], ".csv"),
+                             x='log2FoldChange',
+                             y='padj',
+                             legendPosition = 'bottom',
+                              legendLabels=c('Not sig.','Log (base 2) FC','padj-value','padj-value & Log (base 2) FC'),
+                              pCutoff=0.05, 
+                              FCcutoff=1
+                             )
+        print(p)
+        dev.off()
+        write.csv(res_tbl,
+            paste0("./recluster2/pseudobulk_RR2/","RR2_whole_tumor_C", i, "_", co[[1]], "_vs_", co[[2]], "_all_genes.csv"),
+            quote = FALSE, 
+            row.names = FALSE)
+        write.csv(as.data.frame(mat), file=paste0("./recluster2/pseudobulk_RR2/counts/","RR2_whole_tumor_C", i, "_vst_counts.csv"))  
+        write.csv(counts(dds,normalized = TRUE), file=paste0("./recluster2/pseudobulk_RR2/counts/", "RR2_whole_tumor_C",i, "_dds_counts.csv")) 
+        #For app
+        direct_compares[[paste0("RR2_whole_tumor_C", i, "_", co[[1]], "_vs_", co[[2]])]] <- res_tbl
+        mats[[paste0("RR2_whole_tumor_C", i, "_", co[[1]], "_vs_", co[[2]])]] <- as.data.frame(mat)
+      })
+      if(inherits(run, 'try-error')) {
+        next
+      }
+    }
+}
+```
+
+##############################################################################################################################
+#### Reclustering 2 EPI&STR - epithelial and stromal cells only from whole-tumor recluster 2 (recluster2_pop)
+```{r Recluster2EPISTR, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 12, fig.width = 10}
+dir.create('./recluster2/RR2EpiStr/')
+Idents(recluster2_pop) <- 'seurat_clusters'
+recluster2EPISTR_pop <- subset(recluster2_pop, idents=c(0,1,2,3,5,6,7,8,10,11,12,13,14,15,16,17,19)) 
+#Define the default assay as RNA for the breakdown step. Later steps will fail if the default assay would be digested. 
+DefaultAssay(recluster2EPISTR_pop) <- 'RNA'
+recluster2EPISTR_pop <- DietSeurat(recluster2EPISTR_pop, assays='RNA')
+#Breakdown your object back into single samples, and renormalize accordingly to just those cells. 
+recluster2EPISTR_pop.list <- SplitObject(recluster2EPISTR_pop, split.by='samp')
+for (i in 1:length(recluster2EPISTR_pop.list)){
+  recluster2EPISTR_pop.list[[i]] <- SCTransform(recluster2EPISTR_pop.list[[i]], vars.to.regress=c('percent.mito','percent.ribo'),verbose=FALSE)
+  recluster2EPISTR_pop.list[[i]] <- RunPCA(recluster2EPISTR_pop.list[[i]], verbose=F)
+}
+
+#Perform your integration again as you would before. 
+recluster2EPISTR_pop.features <- SelectIntegrationFeatures(object.list=recluster2EPISTR_pop.list, nfeatures=3000);
+recluster2EPISTR_pop.list <- PrepSCTIntegration(object.list=recluster2EPISTR_pop.list, anchor.features=recluster2EPISTR_pop.features, verbose=FALSE);
+recluster2EPISTR_pop.anchors <- FindIntegrationAnchors(object.list=recluster2EPISTR_pop.list, normalization.method='SCT', anchor.features=recluster2EPISTR_pop.features, verbose=FALSE, reduction='rpca');
+recluster2EPISTR_pop <- IntegrateData(anchorset=recluster2EPISTR_pop.anchors, normalization.method='SCT')
+
+#And rerun your clustering. Resolution is generally lower, but you can adjust as normal. 
+recluster2EPISTR_pop <- RunPCA(recluster2EPISTR_pop, verbose=FALSE, npcs=30);
+recluster2EPISTR_pop <- RunUMAP(recluster2EPISTR_pop, reduction='pca', dims=1:20); 
+recluster2EPISTR_pop <- FindNeighbors(recluster2EPISTR_pop, reduction='pca', dims=1:20); 
+recluster2EPISTR_pop <- FindClusters(recluster2EPISTR_pop,resolution=0.3); 
+
+DefaultAssay(recluster2EPISTR_pop) <- 'SCT'
+```
+
+### RR2EpiStr plots
+Integrated plot
+```{r RR2EpiStr_intPlot, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 10, fig.width = 14}
+jpeg('./recluster2/RR2EpiStr/RR2EpiStr_UMAP.jpg',height=1200, width=1200)
+DimPlot(recluster2EPISTR_pop, group.by='seurat_clusters', label=T, label.size=9, pt.size=1.5)
+dev.off()
+```
+
+#separated by sample plot
+```{r RR2EpiStr_sampPlot, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 12, fig.width = 10}
+jpeg('./recluster2/RR2EpiStr/RR2EpiStr_UMAP_sample.jpg',height=1200, width=1200)
+DimPlot(recluster2EPISTR_pop, group.by='seurat_clusters', split.by='samp', label=T, label.size=9, pt.size=1.5, ncol=3)
+dev.off()
+```
+#separated by group plot
+```{r RR2EpiStr_groupPlot, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 12, fig.width = 13}
+jpeg('./recluster2/RR2EpiStr/RR2EpiStr_UMAP_group.jpg',height=1200, width=1200)
+DimPlot(recluster2EPISTR_pop, group.by='seurat_clusters', split.by='group', label=T, label.size=8, pt.size=1.5, ncol=2)
+dev.off()
+```
+
+##############################################################################################################################
+#### RR2 2 EPI&STR RECLUSTER 1 - epithelial and stromal cells only (remove cluster 13 from Reclustering 2 EPI&STR)
+```{r RR2EPISTR_reclus1, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 12, fig.width = 10}
+dir.create('./recluster2/RR2EpiStr/recluster1')
+Idents(recluster2EPISTR_pop) <- 'seurat_clusters'
+RR2EPISTR_recluster1_pop <- subset(recluster2EPISTR_pop, idents=c(0,1,2,3,4,5,6,7,8,9,10,11,12)) 
+#Define the default assay as RNA for the breakdown step. Later steps will fail if the default assay would be digested. 
+DefaultAssay(RR2EPISTR_recluster1_pop) <- 'RNA'
+RR2EPISTR_recluster1_pop <- DietSeurat(RR2EPISTR_recluster1_pop, assays='RNA')
+#Breakdown your object back into single samples, and renormalize accordingly to just those cells. 
+RR2EPISTR_recluster1_pop.list <- SplitObject(RR2EPISTR_recluster1_pop, split.by='samp')
+for (i in 1:length(RR2EPISTR_recluster1_pop.list)){
+  RR2EPISTR_recluster1_pop.list[[i]] <- SCTransform(RR2EPISTR_recluster1_pop.list[[i]], vars.to.regress=c('percent.mito','percent.ribo'),verbose=FALSE)
+  RR2EPISTR_recluster1_pop.list[[i]] <- RunPCA(RR2EPISTR_recluster1_pop.list[[i]], verbose=F)
+}
+
+#Perform your integration again as you would before. 
+RR2EPISTR_recluster1_pop.features <- SelectIntegrationFeatures(object.list=RR2EPISTR_recluster1_pop.list, nfeatures=3000);
+RR2EPISTR_recluster1_pop.list <- PrepSCTIntegration(object.list=RR2EPISTR_recluster1_pop.list, anchor.features=RR2EPISTR_recluster1_pop.features, verbose=FALSE);
+RR2EPISTR_recluster1_pop.anchors <- FindIntegrationAnchors(object.list=RR2EPISTR_recluster1_pop.list, normalization.method='SCT', anchor.features=RR2EPISTR_recluster1_pop.features, verbose=FALSE, reduction='rpca');
+RR2EPISTR_recluster1_pop <- IntegrateData(anchorset=RR2EPISTR_recluster1_pop.anchors, normalization.method='SCT')
+
+#And rerun your clustering. Resolution is generally lower, but you can adjust as normal. 
+RR2EPISTR_recluster1_pop <- RunPCA(RR2EPISTR_recluster1_pop, verbose=FALSE, npcs=30);
+RR2EPISTR_recluster1_pop <- RunUMAP(RR2EPISTR_recluster1_pop, reduction='pca', dims=1:20); 
+RR2EPISTR_recluster1_pop <- FindNeighbors(RR2EPISTR_recluster1_pop, reduction='pca', dims=1:20); 
+RR2EPISTR_recluster1_pop <- FindClusters(RR2EPISTR_recluster1_pop,resolution=0.3); 
+
+DefaultAssay(RR2EPISTR_recluster1_pop) <- 'SCT'
+```
+### RR2EpiStr Recluster 1 plots
+Integrated plot (manuscript Figure 2)
+```{r RR2EpiStr1_intPlot, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 10, fig.width = 14}
+jpeg('./recluster2/RR2EpiStr/recluster1/RR2EpiStr_recluster1_UMAP.jpg',height=1200, width=1200)
+DimPlot(RR2EPISTR_recluster1_pop, group.by='seurat_clusters', label=T, label.size=9, pt.size=1.5)
+dev.off()
+```
+
+#separated by sample plot
+```{r RR2EpiStr1_sampPlot, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 12, fig.width = 10}
+jpeg('./recluster2/RR2EpiStr/recluster1/RR2EpiStr_recluster1_UMAP_sample.jpg',height=1200, width=1200)
+DimPlot(RR2EPISTR_recluster1_pop, group.by='seurat_clusters', split.by='samp', label=T, label.size=9, pt.size=1.5, ncol=3)
+dev.off()
+```
+#separated by group plot
+```{r RR2EpiStr1_groupPlot, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 12, fig.width = 13}
+jpeg('./recluster2/RR2EpiStr/recluster1/RR2EpiStr_recluster1_UMAP_group.jpg',height=1200, width=1200)
+DimPlot(RR2EPISTR_recluster1_pop, group.by='seurat_clusters', split.by='group', label=T, label.size=8, pt.size=1.5, ncol=2)
+dev.off()
+```
+
+##RR2EpiStr recluster1 "Markers for Cell type Annotations" Violin plots
+```{r}
+jpeg('./recluster2/RR2EpiStr/recluster1/RR2EpiStr_recluster1_green_list_markers.jpg',height=1600, width=800)
+VlnPlot(RR2EPISTR_recluster1_pop, features=c('Ube2c','Top2a','Mki67','Cd19','Cd3e','Ly6g','Ms4a7','Fcer1g','Cd68','Csf1r','Adgre1','Itgam','Ptprc','Cdh5','Selp','Pecam1','Pdgfrb','Col6a2','Col3a1','Col1a1','Prlr','Pgr','Esr1','Areg','Cited1','Stc2','Foxa1','Ly6d','Mboat1','Krt19','Krt18','Krt8','Itga2','Spp1','Csn3','Csn1s2a','Wap','Lalba','Ly6e','Ly6a','Cd14','Elf5','Aldh1a3','Krt6a','Trp63','Adgra3','Cdh3','Col17a1','Id4','Acta2','Krt17','Krt14','Krt5','Cdh1','Cd24a','Epcam'), stack=TRUE, sort=FALSE, flip=TRUE,group.by='seurat_clusters') + theme(legend.position='none')
+dev.off()
+
+jpeg('./recluster2/RR2EpiStr/recluster1/RR2EpiStr_recluster1_orange_list_markers.jpg',height=1600, width=800)
+VlnPlot(RR2EPISTR_recluster1_pop, features=c('Lrrc15', 'Il1b', 'Il1a', 'H2-Ab1', 'H2-Aa', 'H2-Eb1',	'H2-Eb2',	'H2-Ea',	'Cd74',	'Pdpn',	'Ccl7',	'Ccl2',	'Cxcl5',	'Nox4',	'Cdh11',	'Myl9',	'Cald1',	'Adam12',	'Cthrc1',	'Postn',	'Acta2', 'Penk',	'Col15a1',	'Cd34',	'Ly6a',	'Ly6c1',	'Dpp4',	'Pi16',	'Dcn',	'Col3a1',	'Sparc',	'Dpt',	'Pdgfra'), stack=TRUE, sort=FALSE, flip=TRUE,group.by='seurat_clusters') + theme(legend.position='none')
+dev.off()
+
+jpeg('./recluster2/RR2EpiStr/recluster1/RR2EpiStr_recluster1_pink_list_markers.jpg',height=1600, width=800)
+VlnPlot(RR2EPISTR_recluster1_pop, features=c('Sox4',	'Sox11',	'Sox12',	'Tert',	'Notch2',	'Krt17',	'Tnfrsf11a',	'Oct4',	'Nanog',	'Twist2',	'Twist1',	'Zeb2',	'Zeb1',	'Snai2',	'Snai1',	'Slpi',	'Serpine2',	'Arnt',	'Hif1a',	'Epha2',	'Tfpi',	'Tie1',	'Lamc2',	'Cdh5',	'Timp1',	'Plaur',	'Ezr',	'Met',	'Cd44',	'Prom1',	'Cd34',	'Pecam1',	'Emcn',	'Kdr',	'Cldn5',	'Flt1',	'Egfl7',	'Cspg4',	'Abcc9',	'Ifitm1',	'Higd1b',	'Mfge8',	'Rgs5',	'Myh11',	'Msln'), stack=TRUE, sort=FALSE, flip=TRUE,group.by='seurat_clusters') + theme(legend.position='none')
+dev.off()
+
+jpeg('./recluster2/RR2EpiStr/recluster1/RR2EpiStr_recluster1_blue_list_markers.jpg',height=1600, width=800)
+VlnPlot(RR2EPISTR_recluster1_pop, features=c('Sdc1','Tnfrsf17','Pou2af1','Ebf1','Cd19','Nkg7','Klrk1','Ncr1','Klrb1c','Lck','Lat','Cd3g','Cd3d','Cd3e','Mrc1','Cd163','Nos2','Cd80','Cd86','Sirpa','Clec9a','Xcr1','Cd83','Itgax','Bst2','Siglech','Plbd1','Batf3','H2-Eb1','H2-Ab1','Ctss','Arg1','Ly6c1','Fcer2a','Kit','Fcer1a','Ear1','Prg2','Siglecf','Ccr3','Hdc','S100a9','S100a8','Cd177','Ncf1','Chil3','Ly6g','Ly6c2','Cxcl10','Il1rn','Cd14','Adgre1','Itgam'), stack=TRUE, sort=FALSE, flip=TRUE,group.by='seurat_clusters') + theme(legend.position='none')
+dev.off()
+
+jpeg('./recluster2/RR2EpiStr/recluster1/RR2EpiStr_recluster1_purple_list_markers.jpg',height=1600, width=800)
+VlnPlot(RR2EPISTR_recluster1_pop, features=c('Tigit', 'Tox', 'Havcr2',	'Pdcd1',	'Tcf7',	'Il7r',	'Cd44',	'Foxp1',	'Sell',	'Il2ra',	'Cd69',	'Trac',	'Prf1',	'Gzmb',	'Cd8a',	'Il22',	'Ahr',	'Il21',	'Cxcr5',	'Bcl6',	'Il9',	'Spi1',	'Tgfb1',	'Il10',	'Stat5a',	'Ebi3',	'Il12a',	'Itgb8',	'Maf',	'Ctla4',	'Ikzf2',	'Il2ra',	'Foxp3',	'Il17a',	'Rorc',	'Il4',	'Gata3',	'Ifng',	'Tbx21',	'Cd4',	'Pdcd1',	'Cd274',	'Ido1',	'Arg1',	'Ccl22',	'Ccl21'), stack=TRUE, sort=FALSE, flip=TRUE,group.by='seurat_clusters') + theme(legend.position='none')
+dev.off()
+```
+
+##RR2EpiStr recluster1 "Gene module" Violin plot 
+```{r}
+Idents(RR2EPISTR_recluster1_pop) <- 'seurat_clusters'
+modules <- read.table('./Book1.txt',sep='\t', header=T)
+dir.create('./recluster2/RR2EpiStr/recluster1/RR2EpiStr_recluster1_modules')
+for (module in names(modules)){
+  test <- AddModuleScore(RR2EPISTR_recluster1_pop, features=list(modules[[paste(module)]]), name=paste(module), ctrl=100)
+  p <- VlnPlot(test, features=c(paste0(module,'1')),pt.size=0)
+  jpeg(paste0('./recluster2/RR2EpiStr/recluster1/RR2EpiStr_recluster1_modules/',paste(module),'.jpg'),height=800, width=800)
+  print(p)
+  dev.off()
+}
+```
+##RR2EpiStr recluster1 "Gene module" Violin plot Epithelial cell subtypes
+```{r}
+Idents(RR2EPISTR_recluster1_pop) <- 'seurat_clusters'
+modules <- read.table('./Book2.txt',sep='\t', header=T)
+dir.create('./recluster2/RR2EpiStr/recluster1/RR2EpiStr_recluster1_modules2')
+for (module in names(modules)){
+  test <- AddModuleScore(RR2EPISTR_recluster1_pop, features=list(modules[[paste(module)]]), name=paste(module), ctrl=100)
+  p <- VlnPlot(test, features=c(paste0(module,'1')),pt.size=0)
+  jpeg(paste0('./recluster2/RR2EpiStr/recluster1/RR2EpiStr_recluster1_modules2/',paste(module),'.jpg'),height=800, width=800)
+  print(p)
+  dev.off()
+}
+```
+##RR2EpiStr recluster1 Dotplot - epithelial markers 
+```{r RR2EpiStrR1_DotplotEpi2, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 20, fig.width = 8}
+RR2EPISTR_recluster1_pop <- readRDS("./recluster2/RR2EpiStr/recluster1/RR2EPISTR_recluster1_seurat_obj.rds")
+Idents(RR2EPISTR_recluster1_pop) <- 'seurat_clusters'
+jpeg('./recluster2/RR2EpiStr/recluster1/RR2EpiStr_recluster1_dotplot_epithelial_markers_UPDATED.jpg',height=2200, width=1000)
+
+DotPlot(RR2EPISTR_recluster1_pop, features = c('Ube2c',	'Top2a',	'Mki67',	'Prlr',	'Pgr',	'Esr1',	'Stc2',	'Areg',	'Rcan1',	'Fxyd2',	'Wnt4',	'Foxa1',	'Cited1',	'Mboat1',	'Wap',	'Spp1',	'Csn1s2a',	'Itga2',	'Csn2',	'Csn1s1',	'Lalba', 'Elf5',	'Tet2',	'Cd14',	'Aldh1a3', 'Itgb3',	'Krt19',	'Krt18',	'Krt8',	'Krt6a', 'Thy1', 'Procr', 'Bcl11b', 'Lgr5', 'Tspan8', 'Lrp5', 'Cd44', 'Aldh1a1',	'Trp63',	'Adgra3',	'Etv5',	'Pdpn',	'Cdh3',	'Col17a1',	'Id4',	'Acta2',	'Krt17',	'Krt14',	'Krt5',	'Cdh1',	'Cd24a',	'Epcam'), group.by = "seurat_clusters", dot.scale = 10) + theme(axis.title.x=element_blank(), axis.title.y=element_blank(), axis.text=element_text(size=22), axis.title=element_text(size=26), legend.title=element_text(size=20), legend.text=element_text(size=14)) + coord_flip()
+dev.off()
+```
+
+##RR2EpiStr recluster1 Dotplot - Stromal markers
+```{r RR2EpiStrR1_DotplotStro2, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 20, fig.width = 8}
+RR2EPISTR_recluster1_pop <- readRDS("./recluster2/RR2EpiStr/recluster1/RR2EPISTR_recluster1_seurat_obj.rds")
+Idents(RR2EPISTR_recluster1_pop) <- 'seurat_clusters'
+jpeg('./recluster2/RR2EpiStr/recluster1/RR2EpiStr_recluster1_dotplot_stromal_markers_UPDATED.jpg',height=2200, width=1000)
+
+DotPlot(RR2EPISTR_recluster1_pop, features = c('Ccl2',	'Fn1',	'Cdh2',	'Vim',	'Twist2',	'Twist1',	'Zeb2',	'Zeb1',	'Snai2',	'Snai1',	'Emcn',	'Kdr',	'Cldn5',	'Flt1',	'Egfl7',	'Cdh5',	'Cd34',	'Pecam1',	'Rgs5',	'Myh11',	'Msln',	'Saa1',	'S100a8',	'Csf3',	'Lif',	'Cxcl1',	'Il11',	'Il6',	'Il1a',	'Cd86', 'Cd80', 'Cd74', 'H2-Eb1',	'H2-Ab1',	'H2-Aa',	'Cdh11',	'Myl9',	'Cald1',	'Adam12',	'Cthrc1',	'Postn',	'Acta2',	'Penk',	'Col15a1',	'Ly6a',	'Ly6c1',	'Pi16',	'Dcn',	'Dpt',	'Col6a2',	'Col3a1',	'Col1a1', 'Pdgfrb',	'Pdgfra'), group.by = "seurat_clusters", dot.scale = 10) + theme(axis.title.x=element_blank(), axis.title.y=element_blank(), axis.text=element_text(size=22), axis.title=element_text(size=26), legend.title=element_text(size=20), legend.text=element_text(size=14)) + coord_flip()
+dev.off()
+```
+
+## RR2EpiStr recluster1 Population shifts - Differential composition
+```{r Popshifts_RR2EpiStr1, warning=FALSE, message=FALSE, fig.align="center",results='hide'}
+dir.create('./recluster2/RR2EpiStr/recluster1/PopShifts_RR2EpiStr_recluster1');
+Idents(RR2EPISTR_recluster1_pop) <- 'seurat_clusters'
+
+RR2EPISTR_recluster1_pop$samp <- gsub("_","", as.character(RR2EPISTR_recluster1_pop$samp))
+Idents(RR2EPISTR_recluster1_pop) <- 'samp'
+RR2EPISTR_recluster1_pop[['sample_id']] <- Idents(RR2EPISTR_recluster1_pop)
+Idents(RR2EPISTR_recluster1_pop) <- 'seurat_clusters'
+
+Idents(RR2EPISTR_recluster1_pop) <- 'group'
+RR2EPISTR_recluster1_pop[['group_id']] <- Idents(RR2EPISTR_recluster1_pop)
+Idents(RR2EPISTR_recluster1_pop) <- 'seurat_clusters'
+
+metadata <- RR2EPISTR_recluster1_pop@meta.data
+metadata$cluster_id <- factor(RR2EPISTR_recluster1_pop@active.ident)
+
+counts <- table(Idents(RR2EPISTR_recluster1_pop), RR2EPISTR_recluster1_pop$samp)
+counts <- prop.table(counts, margin=2)*100
+
+sigcounts <- data.frame(matrix(ncol=2,nrow=0)); colnames(sigcounts) <- c('cluster','pval')
+
+temp <- as.data.frame(t(counts))
+names(temp) <- c('sample_id','cluster_id','Freq')
+temp$sample_id <- gsub("_","", as.character(temp$sample_id))
+
+temp <-merge(temp, metadata %>% select(sample_id, group_id), by='sample_id') %>% distinct(sample_id, cluster_id,.keep_all=TRUE)
+
+countsA_de <- as.data.frame(table(Idents(RR2EPISTR_recluster1_pop), RR2EPISTR_recluster1_pop$samp))
+countsA_de <- spread(countsA_de, Var2, Freq)
+countsA_de$rn <- gsub("\\+","", as.character(countsA_de$Var1))
+countsA_de$rn <- gsub(" ","", as.character(countsA_de$rn))
+countsA_de <- countsA_de %>% select(-c('Var1')) %>% column_to_rownames('rn')
+
+temp2 <- temp %>% distinct(sample_id, .keep_all=TRUE) %>% select(sample_id, group_id) %>% column_to_rownames('sample_id')
+
+dds <- DESeqDataSetFromMatrix(countsA_de, 
+                              colData = temp2, 
+                              design = ~group_id)
+    
+
+dds <- DESeq(dds)
+compares <- list(
+      list('Alcohol','Control')
+    )   
+
+for(co in compares){
+  run <- try({
+    contrast <- c("group_id", co[[1]], co[[2]])
+    res <- results(dds, 
+        contrast = contrast,
+        alpha = 0.05)
+
+    res <- lfcShrink(dds, 
+        contrast =  contrast,
+        res=res,type="normal") 
+    
+    res <- res[order(res$padj),]
+
+    res_tbl <- res %>%
+        data.frame() %>%
+        rownames_to_column(var="gene") %>%
+        as_tibble()
+    
+    write.csv(res_tbl,
+            paste0("./recluster2/RR2EpiStr/recluster1/PopShifts_RR2EpiStr_recluster1/", co[[1]], "_vs_", co[[2]], "_pairwise_popultion_shifts_RR2EpiStrR1.csv"),
+            quote = FALSE, 
+            row.names = FALSE)
+    
+  })
+  if(inherits(run, 'try-error')) {
+    next
+  }
+}
+
+write.csv(countsA_de, file='./recluster2/RR2EpiStr/recluster1/PopShifts_RR2EpiStr_recluster1/RR2EpiStrR1_counts_per_cluster.csv')
+for(i in unique(temp$cluster_id)){
+  jpeg(paste0('./recluster2/RR2EpiStr/recluster1/PopShifts_RR2EpiStr_recluster1/cell_proportion_boxplot_RR2_EpiStrR1_C',i,'.jpg'),height=800, width=800)
+  p <- ggplot(temp[temp$cluster_id==paste(i),], aes(x=group_id, y=Freq)) + geom_boxplot(fill='#A4A4A4', color="black")+theme_classic() + labs(y="Cell proportion per sample (%)", x="Group") + theme(axis.text.x = element_text(angle = 45, hjust=1), text=element_text(size=20))
+  print(p)
+  dev.off()
+}
+
+##############################
+counts <- table(Idents(RR2EPISTR_recluster1_pop), RR2EPISTR_recluster1_pop$samp)
+counts <- prop.table(counts, margin=2)*100
+
+#Organize the dataframe for easy plotting
+df <- as.data.frame.matrix(counts) 
+df$cluster <- rownames(df)
+df <- df %>% gather(., treatment, props, AF1x:CF4, factor_key=T) 
+
+comp_plot <- ggplot(df, aes(x=treatment, y=props, fill=cluster)) + geom_bar(stat='identity', color='black') + theme_minimal() + labs(title='Composition breakdown per sample',x='',y='Ratio of cells in sample', fill='Cluster ID') + theme(text=element_text(size=20), axis.text.x = element_text(angle = 315))
+
+jpeg('./recluster2/RR2EpiStr/recluster1/PopShifts_RR2EpiStr_recluster1/RR2EpiStrR1_composition_breakdown_plot_annotations.jpg', height=800, width=800)
+comp_plot
+dev.off()
+```
+## RR2EpiStr recluster1 Pseudobulk
+```{r Pseudobulk_RR2EpiStr1, warning=FALSE, message=FALSE, fig.align="center",results='hide'}
+dir.create('./recluster2/RR2EpiStr/recluster1/pseudobulk_RR2_EpiStrR1/')
+dir.create('./recluster2/RR2EpiStr/recluster1/pseudobulk_RR2_EpiStrR1/counts')
+
+RR2EPISTR_recluster1_pop$samp <- gsub("_","", as.character(RR2EPISTR_recluster1_pop$samp))
+Idents(RR2EPISTR_recluster1_pop) <- 'samp'
+RR2EPISTR_recluster1_pop[['sample_id']] <- Idents(RR2EPISTR_recluster1_pop)
+Idents(RR2EPISTR_recluster1_pop) <- 'seurat_clusters'
+
+Idents(RR2EPISTR_recluster1_pop) <- 'group'
+RR2EPISTR_recluster1_pop[['group_id']] <- Idents(RR2EPISTR_recluster1_pop)
+Idents(RR2EPISTR_recluster1_pop) <- 'seurat_clusters'
+
+counts <- RR2EPISTR_recluster1_pop@assays$RNA@counts
+metadata <- RR2EPISTR_recluster1_pop@meta.data
+metadata$cluster_id <- factor(RR2EPISTR_recluster1_pop@active.ident)
+sce <- SingleCellExperiment(assays=list(counts=counts), colData=metadata)
+groups <- colData(sce, c("cluster_id", "sample_id"))
+
+kids <- purrr::set_names(levels(sce$cluster_id))
+
+nk <- length(kids)
+
+sids <- purrr::set_names(levels(sce$sample_id))
+
+ns <- length(sids)
+
+n_cells <- as.numeric(table(sce$sample_id))
+
+m <- match(sids, sce$sample_id)
+
+ei <- data.frame(colData(sce)[m, ], 
+    n_cells, row.names = NULL) %>% 
+    select(-"cluster_id")
+
+groups <- colData(sce)[, c("cluster_id", "sample_id")]
+
+pb <- aggregate.Matrix(t(counts(sce)), 
+    groupings = groups, fun = "sum") 
+
+splitf <- sapply(stringr::str_split(rownames(pb), 
+                                    pattern = "_",  
+                                    n = 2), 
+                 `[`, 1)
+
+pb <- split.data.frame(pb, 
+                       factor(splitf)) %>%
+        lapply(function(u) 
+                set_colnames(t(u), 
+                             stringr::str_extract(rownames(u), "(?<=_)[:alnum:]+")))
+
+get_sample_ids <- function(x){
+        pb[[x]] %>%
+                colnames()
+}
+
+de_samples <- map(1:length(kids), get_sample_ids) %>%
+        unlist()
+
+samples_list <- map(1:length(kids), get_sample_ids)
+
+get_cluster_ids <- function(x){
+        rep(names(pb)[x], 
+            each = length(samples_list[[x]]))
+}
+
+de_cluster_ids <- map(1:length(kids), get_cluster_ids) %>%
+        unlist()
+
+
+gg_df <- data.frame(cluster_id = de_cluster_ids,
+                    sample_id = de_samples)
+
+gg_df <- left_join(gg_df, ei[, c("sample_id", "group_id")]) 
+
+
+metadata <- gg_df %>%
+        dplyr::select(cluster_id, sample_id, group_id) 
+
+clusters <- unique(metadata$cluster_id)
+for(i in clusters){
+    cluster_metadata <- metadata[which(metadata$cluster_id == paste(i)), ]
+    rownames(cluster_metadata) <- cluster_metadata$sample_id
+    counts <- pb[[paste(i)]]
+    cluster_counts <- data.frame(counts[, which(colnames(counts) %in% rownames(cluster_metadata))])
+    all(rownames(cluster_metadata) == colnames(cluster_counts))    
+    dds <- DESeqDataSetFromMatrix(cluster_counts, 
+                              colData = cluster_metadata, 
+                              design = ~ group_id)
+    dds <- DESeq(dds)
+    vst <- DESeq2::varianceStabilizingTransformation(dds, blind=TRUE)
+    mat <- assay(vst)
+
+    compares <- list(
+      list('Alcohol','Control')
+      
+    )
+    
+    for(co in compares){
+      run <- try({
+        contrast <- c("group_id", co[[1]], co[[2]])
+        res <- results(dds, 
+            contrast = contrast,
+            alpha = 0.05)
+    
+        res <- lfcShrink(dds, 
+            contrast =  contrast,
+            res=res,type="normal") 
+        
+        res <- res[order(res$padj),]
+    
+        res_tbl <- res %>%
+            data.frame() %>%
+            rownames_to_column(var="gene") %>%
+            as_tibble()
+        
+        assign(paste0("EpiStrR1_C", i, "_", co[[1]], "_vs_", co[[2]]), res_tbl)
+        jpeg(paste0("./recluster2/RR2EpiStr/recluster1/pseudobulk_RR2_EpiStrR1/","volcano_EpiStrR1_C", i, "_", co[[1]], "_vs_", co[[2]], ".jpg"), height=800, width=1000)
+        p <- EnhancedVolcano(res_tbl,
+                             lab=as.character(res_tbl$gene),
+                             title=paste0(i, " ", co[[1]], " vs ", co[[2]], ".csv"),
+                             x='log2FoldChange',
+                             y='padj',
+                             legendPosition = 'bottom',
+                              legendLabels=c('Not sig.','Log (base 2) FC','padj-value','padj-value & Log (base 2) FC'),
+                              pCutoff=0.05, 
+                              FCcutoff=1
+                             )
+        print(p)
+        dev.off()
+        write.csv(res_tbl,
+            paste0("./recluster2/RR2EpiStr/recluster1/pseudobulk_RR2_EpiStrR1/","EpiStrR1_C", i, "_", co[[1]], "_vs_", co[[2]], "_all_genes.csv"),
+            quote = FALSE, 
+            row.names = FALSE)
+        write.csv(as.data.frame(mat), file=paste0("./recluster2/RR2EpiStr/recluster1/pseudobulk_RR2_EpiStrR1/counts/","EpiStrR1_C", i, "_vst_counts.csv"))  
+        write.csv(counts(dds,normalized = TRUE), file=paste0("./recluster2/RR2EpiStr/recluster1/pseudobulk_RR2_EpiStrR1/counts/", "EpiStrR1_C",i, "_dds_counts.csv")) 
+        #For app
+        direct_compares[[paste0("EpiStrR1_C", i, "_", co[[1]], "_vs_", co[[2]])]] <- res_tbl
+        mats[[paste0("EpiStrR1_C", i, "_", co[[1]], "_vs_", co[[2]])]] <- as.data.frame(mat)
+      })
+      if(inherits(run, 'try-error')) {
+        next
+      }
+    }
+}
+```
+##############################################################################################################################
+#### Reclustering 2 IMMUNE - immune cells only from whole-tumor recluster 2 (recluster2_pop)
+```{r RR2Immune, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 12, fig.width = 10}
+dir.create('./recluster2/RR2Immune/')
+Idents(recluster2_pop) <- 'seurat_clusters'
+recluster2IMM_pop <- subset(recluster2_pop, idents=c(4,9,18)) 
+#Define the default assay as RNA for the breakdown step. Later steps will fail if the default assay would be digested. 
+DefaultAssay(recluster2IMM_pop) <- 'RNA'
+recluster2IMM_pop <- DietSeurat(recluster2IMM_pop, assays='RNA')
+#Breakdown your object back into single samples, and renormalize accordingly to just those cells. 
+recluster2IMM_pop.list <- SplitObject(recluster2IMM_pop, split.by='samp')
+for (i in 1:length(recluster2IMM_pop.list)){
+  recluster2IMM_pop.list[[i]] <- SCTransform(recluster2IMM_pop.list[[i]], vars.to.regress=c('percent.mito','percent.ribo'),verbose=FALSE)
+  recluster2IMM_pop.list[[i]] <- RunPCA(recluster2IMM_pop.list[[i]], verbose=F)
+}
+
+#Perform your integration again as you would before. 
+recluster2IMM_pop.features <- SelectIntegrationFeatures(object.list=recluster2IMM_pop.list, nfeatures=3000);
+recluster2IMM_pop.list <- PrepSCTIntegration(object.list=recluster2IMM_pop.list, anchor.features=recluster2IMM_pop.features, verbose=FALSE);
+recluster2IMM_pop.anchors <- FindIntegrationAnchors(object.list=recluster2IMM_pop.list, normalization.method='SCT', anchor.features=recluster2IMM_pop.features, verbose=FALSE, reduction='rpca');
+recluster2IMM_pop <- IntegrateData(anchorset=recluster2IMM_pop.anchors, normalization.method='SCT')
+
+#And rerun your clustering. Resolution is generally lower, but you can adjust as normal. 
+recluster2IMM_pop <- RunPCA(recluster2IMM_pop, verbose=FALSE, npcs=30);
+recluster2IMM_pop <- RunUMAP(recluster2IMM_pop, reduction='pca', dims=1:20); 
+recluster2IMM_pop <- FindNeighbors(recluster2IMM_pop, reduction='pca', dims=1:20); 
+recluster2IMM_pop <- FindClusters(recluster2IMM_pop,resolution=0.3); 
+
+DefaultAssay(recluster2IMM_pop) <- 'SCT'
+```
+
+### RR2Immune plots
+Integrated plot (Figure S3)
+```{r RR2Immune_intPlot, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 10, fig.width = 14}
+jpeg('./recluster2/RR2Immune/RR2Immune_UMAP.jpg',height=1200, width=1200)
+DimPlot(recluster2IMM_pop, group.by='seurat_clusters', label=T, label.size=9, pt.size=1.5) + NoLegend()
+dev.off()
+```
+
+#separated by sample plot
+```{r RR2Immune_sampPlot, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 12, fig.width = 10}
+jpeg('./recluster2/RR2Immune/RR2Immune_UMAP_sample.jpg',height=1200, width=1200)
+DimPlot(recluster2IMM_pop, group.by='seurat_clusters', split.by='samp', label=T, label.size=9, pt.size=1.5, ncol=3) + NoLegend()
+dev.off()
+```
+#separated by group plot
+```{r RR2Immune_groupPlot, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 12, fig.width = 13}
+jpeg('./recluster2/RR2Immune/RR2Immune_UMAP_group.jpg',height=1200, width=1200)
+DimPlot(recluster2IMM_pop, group.by='seurat_clusters', split.by='group', label=T, label.size=8, pt.size=1.5, ncol=2) + NoLegend()
+dev.off()
+```
+
+##RR2Immune "Markers for Cell type Annotations" Violin plots
+```{r}
+jpeg('./recluster2/RR2Immune/RR2Immune_green_list_markers.jpg',height=1600, width=800)
+VlnPlot(recluster2IMM_pop, features=c('Ube2c','Top2a','Mki67','Cd19','Cd3e','Ly6g','Ms4a7','Fcer1g','Cd68','Csf1r','Adgre1','Itgam','Ptprc','Cdh5','Selp','Pecam1','Pdgfrb','Col6a2','Col3a1','Col1a1','Prlr','Pgr','Esr1','Areg','Cited1','Stc2','Foxa1','Ly6d','Mboat1','Krt19','Krt18','Krt8','Itga2','Spp1','Csn3','Csn1s2a','Wap','Lalba','Ly6e','Ly6a','Cd14','Elf5','Aldh1a3','Krt6a','Trp63','Adgra3','Cdh3','Col17a1','Id4','Acta2','Krt17','Krt14','Krt5','Cdh1','Cd24a','Epcam'), stack=TRUE, sort=FALSE, flip=TRUE,group.by='seurat_clusters') + theme(legend.position='none')
+dev.off()
+
+jpeg('./recluster2/RR2Immune/RR2Immune_orange_list_markers.jpg',height=1600, width=800)
+VlnPlot(recluster2IMM_pop, features=c('Lrrc15', 'Il1b', 'Il1a', 'H2-Ab1', 'H2-Aa', 'H2-Eb1',	'H2-Eb2',	'H2-Ea',	'Cd74',	'Pdpn',	'Ccl7',	'Ccl2',	'Cxcl5',	'Nox4',	'Cdh11',	'Myl9',	'Cald1',	'Adam12',	'Cthrc1',	'Postn',	'Acta2', 'Penk',	'Col15a1',	'Cd34',	'Ly6a',	'Ly6c1',	'Dpp4',	'Pi16',	'Dcn',	'Col3a1',	'Sparc',	'Dpt',	'Pdgfra'), stack=TRUE, sort=FALSE, flip=TRUE,group.by='seurat_clusters') + theme(legend.position='none')
+dev.off()
+
+jpeg('./recluster2/RR2Immune/RR2Immune_pink_list_markers.jpg',height=1600, width=800)
+VlnPlot(recluster2IMM_pop, features=c('Sox4',	'Sox11',	'Sox12',	'Tert',	'Notch2',	'Krt17',	'Tnfrsf11a',	'Oct4',	'Nanog',	'Twist2',	'Twist1',	'Zeb2',	'Zeb1',	'Snai2',	'Snai1',	'Slpi',	'Serpine2',	'Arnt',	'Hif1a',	'Epha2',	'Tfpi',	'Tie1',	'Lamc2',	'Cdh5',	'Timp1',	'Plaur',	'Ezr',	'Met',	'Cd44',	'Prom1',	'Cd34',	'Pecam1',	'Emcn',	'Kdr',	'Cldn5',	'Flt1',	'Egfl7',	'Cspg4',	'Abcc9',	'Ifitm1',	'Higd1b',	'Mfge8',	'Rgs5',	'Myh11',	'Msln'), stack=TRUE, sort=FALSE, flip=TRUE,group.by='seurat_clusters') + theme(legend.position='none')
+dev.off()
+
+jpeg('./recluster2/RR2Immune/RR2Immune_blue_list_markers.jpg',height=1600, width=800)
+VlnPlot(recluster2IMM_pop, features=c('Sdc1','Tnfrsf17','Pou2af1','Ebf1','Cd19','Nkg7','Klrk1','Ncr1','Klrb1c','Lck','Lat','Cd3g','Cd3d','Cd3e','Mrc1','Cd163','Nos2','Cd80','Cd86','Sirpa','Clec9a','Xcr1','Cd83','Itgax','Bst2','Siglech','Plbd1','Batf3','H2-Eb1','H2-Ab1','Ctss','Arg1','Ly6c1','Fcer2a','Kit','Fcer1a','Ear1','Prg2','Siglecf','Ccr3','Hdc','S100a9','S100a8','Cd177','Ncf1','Chil3','Ly6g','Ly6c2','Cxcl10','Il1rn','Cd14','Adgre1','Itgam'), stack=TRUE, sort=FALSE, flip=TRUE,group.by='seurat_clusters') + theme(legend.position='none')
+dev.off()
+
+jpeg('./recluster2/RR2Immune/RR2Immune_purple_list_markers.jpg',height=1600, width=800)
+VlnPlot(recluster2IMM_pop, features=c('Tigit', 'Tox', 'Havcr2',	'Pdcd1',	'Tcf7',	'Il7r',	'Cd44',	'Foxp1',	'Sell',	'Il2ra',	'Cd69',	'Trac',	'Prf1',	'Gzmb',	'Cd8a',	'Il22',	'Ahr',	'Il21',	'Cxcr5',	'Bcl6',	'Il9',	'Spi1',	'Tgfb1',	'Il10',	'Stat5a',	'Ebi3',	'Il12a',	'Itgb8',	'Maf',	'Ctla4',	'Ikzf2',	'Il2ra',	'Foxp3',	'Il17a',	'Rorc',	'Il4',	'Gata3',	'Ifng',	'Tbx21',	'Cd4',	'Pdcd1',	'Cd274',	'Ido1',	'Arg1',	'Ccl22',	'Ccl21'), stack=TRUE, sort=FALSE, flip=TRUE,group.by='seurat_clusters') + theme(legend.position='none')
+dev.off()
+```
+##RR2Immune Dotplot - Myeloid Subtype Markers
+```{r RR2Imm_DotplotMye, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 20, fig.width = 8}
+Idents(recluster2IMM_pop) <- 'seurat_clusters'
+jpeg('./recluster2/RR2Immune/RR2Immune_dotplot_myeloid_subtype_markers.jpg',height=2200, width=1000)
+
+DotPlot(recluster2IMM_pop, features = c('Ube2c', 'Top2a',	'Mki67',	'Ly6g',	'Ly6c',	'Anxa3',	'Nrp2',	'Sirpa',	'Clec9a',	'Ccr7',	'Itgae', 'Xcr1',	'Flt3',	'Batf3',	'Chil3',	'Mertk',	'Arg1',	'Csf1',	'Mrc1',	'Cd163',	'Lilrb4a',	'Pdgfa',	'Mmp9',	'Mmp2',	'Vegfb',	'Vegfa',	'Tgfb1',	'Il10',	'Il6',	'Tnf',	'Cxcl10',	'Csf2',	'Il1b',	'Ms4a7',	'Cd14',	'Cd86',	'Cd80',	'H2-Eb1',	'H2-Ab1',	'H2-Aa',	'Cd74',	'S100a9',	'S100a8',	'Ncf1', 'Elane',	'Cd177',	'Ngp',	'Ear1',	'Prg2',	'Siglecf',	'Siglec8',	'Ccr3',	'Adgre1',	'Itgax',	'Itgam',	'Ptprc'), group.by = "seurat_clusters", dot.scale = 10) + theme(axis.title.x=element_blank(), axis.title.y=element_blank(), axis.text=element_text(size=22), axis.title=element_text(size=26), legend.title=element_text(size=20), legend.text=element_text(size=14)) + coord_flip()
+dev.off()
+```
+
+##RR2Immune Dotplot - Lymphocyte Subtype Markers
+```{r RR2Imm_DotplotLym, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 20, fig.width = 8}
+Idents(recluster2IMM_pop) <- 'seurat_clusters'
+jpeg('./recluster2/RR2Immune/RR2Immune_dotplot_lymphocyte_subtype_markers.jpg',height=2200, width=1000)
+
+DotPlot(recluster2IMM_pop, features = c('Tox',	'Tcf7',	'Eomes',	'Tbx21',	'Lag3',	'Havcr2',	'Tigit',	'Ctla4',	'Pdcd1',	'Cxcr6',	'Itga1',	'Cd101',	'Itgae',	'Cd69',	'Il2rb',	'Il7r', 	'Cd44',	'Sell',	'Il17f',	'Il17a',	'Rorc',	'Il10',	'Itgb8',	'Ikzf2',	'Il2ra',	'Foxp3',	'Ccr8',	'Il1rl1',	'Ccr4',	'Il13',	'Il4',	'Cxcr3',	'Il18r1',	'Cd4',	'Lck',	'Lat',	'Cd3g',	'Cd3e',	'Cd3d',	'Cd8a',	'Il2',	'Tnf', 'Ifng',	'Gzmb',	'Gzma',	'Prf1',	'Ncr1',	'Nkg7',	'Klrd1',	'Klrk1',	'Ms4a1',	'Cd19'), group.by = "seurat_clusters", dot.scale = 10) + theme(axis.title.x=element_blank(), axis.title.y=element_blank(), axis.text=element_text(size=22), axis.title=element_text(size=26), legend.title=element_text(size=20), legend.text=element_text(size=14)) + coord_flip()
+dev.off()
+
+```
+
+##RR2Immune Dotplot - Epithelial & Stromal Markers
+```{r RR2Imm_DotplotEpiStr, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 24, fig.width = 8}
+Idents(recluster2IMM_pop) <- 'seurat_clusters'
+jpeg('./recluster2/RR2Immune/RR2Immune_dotplot_epithelial_stromal_markers.jpg',height=2200, width=1000)
+
+DotPlot(recluster2IMM_pop, features = c('Cdh5',	'Cd34',	'Pecam1',	'Rgs5',	'Pdgfrb',	'Pdgfra',	'Pi16',	'Dcn',	'Dpt',	'Col15a1',	'Col3a1',	'Col1a1',	'Prlr',	'Pgr',	'Esr1',	'Stc2',	'Areg',	'Rcan1',	'Fxyd2',	'Wnt4',	'Foxa1',	'Cited1',	'Mboat1',	'Wap',	'Spp1',	'Csn1s2a',	'Itga2',	'Csn2',	'Csn1s1',	'Lalba',	'Tet2',	'Cd14',	'Elf5',	'Aldh1a3',	'Krt19',	'Krt18',	'Krt8',	'Krt6a',	'Trp63',	'Adgra3',	'Etv5',	'Pdpn',	'Cdh3',	'Col17a1',	'Id4',	'Acta2',	'Krt17',	'Krt14',	'Krt5',	'Cdh1',	'Epcam'), group.by = "seurat_clusters", dot.scale = 10) + theme(axis.title.x=element_blank(), axis.title.y=element_blank(), axis.text=element_text(size=22), axis.title=element_text(size=26), legend.title=element_text(size=20), legend.text=element_text(size=14)) + coord_flip()
+dev.off()
+
+```
+## RR2Immune feature plots
+```{r RR2Imm_featplot, warning=FALSE, message=FALSE, fig.align="center", results='hide', fig.height = 14, fig.width = 16}
+Idents(recluster2IMM_pop) <- 'seurat_clusters'
+dir.create('./recluster2/RR2Immune/feature_plots/new/')
+
+jpeg('./recluster2/RR2Immune/feature_plots/new/RR2Immune_feature_plot_Cd44.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Cd44'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off() 
+
+jpeg('./recluster2/RR2Immune/feature_plots/new/RR2Immune_feature_plot_Ccr7.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Ccr7'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off() 
+
+jpeg('./recluster2/RR2Immune/feature_plots/new/RR2Immune_feature_plot_Sell.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Sell'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off() 
+
+jpeg('./recluster2/RR2Immune/feature_plots/new/RR2Immune_feature_plot_Il7r.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Il7r'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/new/RR2Immune_feature_plot_Itgae.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Itgae'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/new/RR2Immune_feature_plot_Cd69.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Cd69'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/new/RR2Immune_feature_plot_Il17a.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Il17a'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/new/RR2Immune_feature_plot_Klrd1.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Klrd1'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/new/RR2Immune_feature_plot_Nkg7.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Nkg7'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/new/RR2Immune_feature_plot_Lalba.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Lalba'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/new/RR2Immune_feature_plot_Aldh1a3.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Aldh1a3'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/new/RR2Immune_feature_plot_Elf5.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Elf5'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/new/RR2Immune_feature_plot_Esr1.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Esr1'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/new/RR2Immune_feature_plot_Pgr.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Pgr'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/new/RR2Immune_feature_plot_Foxa1.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Foxa1'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/new/RR2Immune_feature_plot_Krt5.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Krt5'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/new/RR2Immune_feature_plot_Adgra3.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Adgra3'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/new/RR2Immune_feature_plot_Col1a1.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Col1a1'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/new/RR2Immune_feature_plot_Pdgfrb.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Pdgfrb'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/new/RR2Immune_feature_plot_Rgs5.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Rgs5'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/RR2Immune_feature_plot_Ptprc.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Ptprc'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off() 
+
+jpeg('./recluster2/RR2Immune/feature_plots/RR2Immune_feature_plot_Itgam.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Itgam'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/RR2Immune_feature_plot_Itgax.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Itgax'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/RR2Immune_feature_plot_H2-Aa.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('H2-Aa'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/RR2Immune_feature_plot_Adgre1.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Adgre1'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/RR2Immune_feature_plot_Ms4a7.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Ms4a7'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/RR2Immune_feature_plot_Il10.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Il10'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/RR2Immune_feature_plot_Tgfb1.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Tgfb1'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/RR2Immune_feature_plot_Vegfa.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Vegfa'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/RR2Immune_feature_plot_Flt3.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Flt3'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/RR2Immune_feature_plot_Cd19.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Cd19'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/RR2Immune_feature_plot_Ifng.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Ifng'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/RR2Immune_feature_plot_Cd3e.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Cd3e'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/RR2Immune_feature_plot_Cd4.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Cd4'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/RR2Immune_feature_plot_Cd8a.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Cd8a'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/RR2Immune_feature_plot_Gzmb.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Gzmb'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/RR2Immune_feature_plot_Prf1.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Prf1'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/RR2Immune_feature_plot_Foxp3.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Foxp3'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/RR2Immune_feature_plot_Klrk1.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Klrk1'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/RR2Immune_feature_plot_Ncr1.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Ncr1'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/RR2Immune_feature_plot_Cd69.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Cd69'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/RR2Immune_feature_plot_Itgae.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Itgae'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/RR2Immune_feature_plot_Ctla4.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Ctla4'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/RR2Immune_feature_plot_Pdcd1.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Pdcd1'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+
+jpeg('./recluster2/RR2Immune/feature_plots/RR2Immune_feature_plot_Il1rl1.jpg',height=1500, width=2000)
+FeaturePlot(recluster2IMM_pop, features = c('Il1rl1'), pt.size = 4) & theme(plot.title = element_text(size = 40)) & theme(axis.text=element_text(size=35), axis.title=element_text(size=38), legend.text = element_text(size=25)) & theme(legend.key.height = unit(3, "line")) & theme(legend.key.width = unit(2, "line"))
+dev.off()
+```
+
+## RR2Immune Population shifts - Differential composition
+```{r Popshifts_RR2Immune, warning=FALSE, message=FALSE, fig.align="center",results='hide'}
+dir.create('./recluster2/RR2Immune/PopShifts_RR2Immune');
+Idents(recluster2IMM_pop) <- 'seurat_clusters'
+
+recluster2IMM_pop$samp <- gsub("_","", as.character(recluster2IMM_pop$samp))
+Idents(recluster2IMM_pop) <- 'samp'
+recluster2IMM_pop[['sample_id']] <- Idents(recluster2IMM_pop)
+Idents(recluster2IMM_pop) <- 'seurat_clusters'
+
+Idents(recluster2IMM_pop) <- 'group'
+recluster2IMM_pop[['group_id']] <- Idents(recluster2IMM_pop)
+Idents(recluster2IMM_pop) <- 'seurat_clusters'
+
+metadata <- recluster2IMM_pop@meta.data
+metadata$cluster_id <- factor(recluster2IMM_pop@active.ident)
+
+counts <- table(Idents(recluster2IMM_pop), recluster2IMM_pop$samp)
+counts <- prop.table(counts, margin=2)*100
+
+sigcounts <- data.frame(matrix(ncol=2,nrow=0)); colnames(sigcounts) <- c('cluster','pval')
+
+temp <- as.data.frame(t(counts))
+names(temp) <- c('sample_id','cluster_id','Freq')
+temp$sample_id <- gsub("_","", as.character(temp$sample_id))
+
+temp <-merge(temp, metadata %>% select(sample_id, group_id), by='sample_id') %>% distinct(sample_id, cluster_id,.keep_all=TRUE)
+
+countsA_de <- as.data.frame(table(Idents(recluster2IMM_pop), recluster2IMM_pop$samp))
+countsA_de <- spread(countsA_de, Var2, Freq)
+countsA_de$rn <- gsub("\\+","", as.character(countsA_de$Var1))
+countsA_de$rn <- gsub(" ","", as.character(countsA_de$rn))
+countsA_de <- countsA_de %>% select(-c('Var1')) %>% column_to_rownames('rn')
+
+temp2 <- temp %>% distinct(sample_id, .keep_all=TRUE) %>% select(sample_id, group_id) %>% column_to_rownames('sample_id')
+
+dds <- DESeqDataSetFromMatrix(countsA_de, 
+                              colData = temp2, 
+                              design = ~group_id)
+    
+
+dds <- DESeq(dds)
+compares <- list(
+      list('Alcohol','Control')
+    )   
+
+for(co in compares){
+  run <- try({
+    contrast <- c("group_id", co[[1]], co[[2]])
+    res <- results(dds, 
+        contrast = contrast,
+        alpha = 0.05)
+
+    res <- lfcShrink(dds, 
+        contrast =  contrast,
+        res=res,type="normal") 
+    
+    res <- res[order(res$padj),]
+
+    res_tbl <- res %>%
+        data.frame() %>%
+        rownames_to_column(var="gene") %>%
+        as_tibble()
+    
+    write.csv(res_tbl,
+            paste0("./recluster2/RR2Immune/PopShifts_RR2Immune/", co[[1]], "_vs_", co[[2]], "_pairwise_popultion_shifts_RR2Immune.csv"),
+            quote = FALSE, 
+            row.names = FALSE)
+    
+  })
+  if(inherits(run, 'try-error')) {
+    next
+  }
+}
+
+write.csv(countsA_de, file='./recluster2/RR2Immune/PopShifts_RR2Immune/RR2Immune_counts_per_cluster.csv')
+for(i in unique(temp$cluster_id)){
+  jpeg(paste0('./recluster2/RR2Immune/PopShifts_RR2Immune/cell_proportion_boxplot_RR2_ImC',i,'.jpg'),height=800, width=800)
+  p <- ggplot(temp[temp$cluster_id==paste(i),], aes(x=group_id, y=Freq)) + geom_boxplot(fill='#A4A4A4', color="black")+theme_classic() + labs(y="Cell proportion per sample (%)", x="Group") + theme(axis.text.x = element_text(angle = 45, hjust=1), text=element_text(size=20))
+  print(p)
+  dev.off()
+}
+
+##############################
+counts <- table(Idents(recluster2IMM_pop), recluster2IMM_pop$samp)
+counts <- prop.table(counts, margin=2)*100
+
+#Organize the dataframe for easy plotting
+df <- as.data.frame.matrix(counts) 
+df$cluster <- rownames(df)
+df <- df %>% gather(., treatment, props, AF1x:CF4, factor_key=T) 
+
+comp_plot <- ggplot(df, aes(x=treatment, y=props, fill=cluster)) + geom_bar(stat='identity', color='black') + theme_minimal() + labs(title='Composition breakdown per sample',x='',y='Ratio of cells in sample', fill='Cluster ID') + theme(text=element_text(size=20), axis.text.x = element_text(angle = 315))
+
+jpeg('./recluster2/RR2Immune/PopShifts_RR2Immune/RR2Immune_composition_breakdown_plot_annotations.jpg', height=800, width=800)
+comp_plot
+dev.off()
+```
+
+## RR2 Immune Pseudobulk
+```{r Pseudobulk_RR2Immune, warning=FALSE, message=FALSE, fig.align="center",results='hide'}
+dir.create('./recluster2/RR2Immune/pseudobulk_RR2_Immune/')
+dir.create('./recluster2/RR2Immune/pseudobulk_RR2_Immune/counts')
+
+recluster2IMM_pop$samp <- gsub("_","", as.character(recluster2IMM_pop$samp))
+Idents(recluster2IMM_pop) <- 'samp'
+recluster2IMM_pop[['sample_id']] <- Idents(recluster2IMM_pop)
+Idents(recluster2IMM_pop) <- 'seurat_clusters'
+
+Idents(recluster2IMM_pop) <- 'group'
+recluster2IMM_pop[['group_id']] <- Idents(recluster2IMM_pop)
+Idents(recluster2IMM_pop) <- 'seurat_clusters'
+
+counts <- recluster2IMM_pop@assays$RNA@counts
+metadata <- recluster2IMM_pop@meta.data
+metadata$cluster_id <- factor(recluster2IMM_pop@active.ident)
+sce <- SingleCellExperiment(assays=list(counts=counts), colData=metadata)
+groups <- colData(sce, c("cluster_id", "sample_id"))
+
+kids <- purrr::set_names(levels(sce$cluster_id))
+
+nk <- length(kids)
+
+sids <- purrr::set_names(levels(sce$sample_id))
+
+ns <- length(sids)
+
+n_cells <- as.numeric(table(sce$sample_id))
+
+m <- match(sids, sce$sample_id)
+
+ei <- data.frame(colData(sce)[m, ], 
+    n_cells, row.names = NULL) %>% 
+    select(-"cluster_id")
+
+groups <- colData(sce)[, c("cluster_id", "sample_id")]
+
+pb <- aggregate.Matrix(t(counts(sce)), 
+    groupings = groups, fun = "sum") 
+
+splitf <- sapply(stringr::str_split(rownames(pb), 
+                                    pattern = "_",  
+                                    n = 2), 
+                 `[`, 1)
+
+pb <- split.data.frame(pb, 
+                       factor(splitf)) %>%
+        lapply(function(u) 
+                set_colnames(t(u), 
+                             stringr::str_extract(rownames(u), "(?<=_)[:alnum:]+")))
+
+get_sample_ids <- function(x){
+        pb[[x]] %>%
+                colnames()
+}
+
+de_samples <- map(1:length(kids), get_sample_ids) %>%
+        unlist()
+
+samples_list <- map(1:length(kids), get_sample_ids)
+
+get_cluster_ids <- function(x){
+        rep(names(pb)[x], 
+            each = length(samples_list[[x]]))
+}
+
+de_cluster_ids <- map(1:length(kids), get_cluster_ids) %>%
+        unlist()
+
+
+gg_df <- data.frame(cluster_id = de_cluster_ids,
+                    sample_id = de_samples)
+
+gg_df <- left_join(gg_df, ei[, c("sample_id", "group_id")]) 
+
+
+metadata <- gg_df %>%
+        dplyr::select(cluster_id, sample_id, group_id) 
+
+clusters <- unique(metadata$cluster_id)
+for(i in clusters){
+    cluster_metadata <- metadata[which(metadata$cluster_id == paste(i)), ]
+    rownames(cluster_metadata) <- cluster_metadata$sample_id
+    counts <- pb[[paste(i)]]
+    cluster_counts <- data.frame(counts[, which(colnames(counts) %in% rownames(cluster_metadata))])
+    all(rownames(cluster_metadata) == colnames(cluster_counts))    
+    dds <- DESeqDataSetFromMatrix(cluster_counts, 
+                              colData = cluster_metadata, 
+                              design = ~ group_id)
+    dds <- DESeq(dds)
+    vst <- DESeq2::varianceStabilizingTransformation(dds, blind=TRUE)
+    mat <- assay(vst)
+
+    compares <- list(
+      list('Alcohol','Control')
+      
+    )
+    
+    for(co in compares){
+      run <- try({
+        contrast <- c("group_id", co[[1]], co[[2]])
+        res <- results(dds, 
+            contrast = contrast,
+            alpha = 0.05)
+    
+        res <- lfcShrink(dds, 
+            contrast =  contrast,
+            res=res,type="normal") 
+        
+        res <- res[order(res$padj),]
+    
+        res_tbl <- res %>%
+            data.frame() %>%
+            rownames_to_column(var="gene") %>%
+            as_tibble()
+        
+        assign(paste0("ImmC", i, "_", co[[1]], "_vs_", co[[2]]), res_tbl)
+        jpeg(paste0("./recluster2/RR2Immune/pseudobulk_RR2_Immune/","volcano_ImmC", i, "_", co[[1]], "_vs_", co[[2]], ".jpg"), height=800, width=1000)
+        p <- EnhancedVolcano(res_tbl,
+                             lab=as.character(res_tbl$gene),
+                             title=paste0(i, " ", co[[1]], " vs ", co[[2]], ".csv"),
+                             x='log2FoldChange',
+                             y='padj',
+                             legendPosition = 'bottom',
+                              legendLabels=c('Not sig.','Log (base 2) FC','padj-value','padj-value & Log (base 2) FC'),
+                              pCutoff=0.05, 
+                              FCcutoff=1
+                             )
+        print(p)
+        dev.off()
+        write.csv(res_tbl,
+            paste0("./recluster2/RR2Immune/pseudobulk_RR2_Immune/","ImmC", i, "_", co[[1]], "_vs_", co[[2]], "_all_genes.csv"),
+            quote = FALSE, 
+            row.names = FALSE)
+        write.csv(as.data.frame(mat), file=paste0("./recluster2/RR2Immune/pseudobulk_RR2_Immune/counts/","ImmC", i, "_vst_counts.csv"))  
+        write.csv(counts(dds,normalized = TRUE), file=paste0("./recluster2/RR2Immune/pseudobulk_RR2_Immune/counts/", "ImmC",i, "_dds_counts.csv")) 
+        #For app
+        direct_compares[[paste0("ImmC", i, "_", co[[1]], "_vs_", co[[2]])]] <- res_tbl
+        mats[[paste0("ImmC", i, "_", co[[1]], "_vs_", co[[2]])]] <- as.data.frame(mat)
+      })
+      if(inherits(run, 'try-error')) {
+        next
+      }
+    }
+}
+```
