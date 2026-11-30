@@ -416,7 +416,7 @@ dev.off()
 ##Recluster2 "Gene module" Violin plot 
 ```{r}
 Idents(recluster2_pop) <- 'seurat_clusters'
-modules <- read.table('./Book1.txt',sep='\t', header=T)
+modules <- read.table('./gene_module_lists/Book1.txt',sep='\t', header=T)
 dir.create('./recluster2/recluster2_modules')
 for (module in names(modules)){
   test <- AddModuleScore(recluster2_pop, features=list(modules[[paste(module)]]), name=paste(module), ctrl=100)
@@ -430,7 +430,7 @@ for (module in names(modules)){
 ##Recluster2 "Gene module" Violin plot Epithelial subtypes
 ```{r}
 Idents(recluster2_pop) <- 'seurat_clusters'
-modules <- read.table('./Book2.txt',sep='\t', header=T)
+modules <- read.table('./gene_module_lists/Book2.txt',sep='\t', header=T)
 dir.create('./recluster2/recluster2_modules2')
 for (module in names(modules)){
   test <- AddModuleScore(recluster2_pop, features=list(modules[[paste(module)]]), name=paste(module), ctrl=100)
@@ -825,7 +825,7 @@ dev.off()
 ##RR2EpiStr recluster1 "Gene module" Violin plot 
 ```{r}
 Idents(RR2EPISTR_recluster1_pop) <- 'seurat_clusters'
-modules <- read.table('./Book1.txt',sep='\t', header=T)
+modules <- read.table('./gene_module_lists/Book1.txt',sep='\t', header=T)
 dir.create('./recluster2/RR2EpiStr/recluster1/RR2EpiStr_recluster1_modules')
 for (module in names(modules)){
   test <- AddModuleScore(RR2EPISTR_recluster1_pop, features=list(modules[[paste(module)]]), name=paste(module), ctrl=100)
@@ -838,7 +838,7 @@ for (module in names(modules)){
 ##RR2EpiStr recluster1 "Gene module" Violin plot Epithelial cell subtypes
 ```{r}
 Idents(RR2EPISTR_recluster1_pop) <- 'seurat_clusters'
-modules <- read.table('./Book2.txt',sep='\t', header=T)
+modules <- read.table('./gene_module_lists/Book2.txt',sep='\t', header=T)
 dir.create('./recluster2/RR2EpiStr/recluster1/RR2EpiStr_recluster1_modules2')
 for (module in names(modules)){
   test <- AddModuleScore(RR2EPISTR_recluster1_pop, features=list(modules[[paste(module)]]), name=paste(module), ctrl=100)
