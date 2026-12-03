@@ -1,4 +1,4 @@
-MaSC_Bpro_Saeki	Basal_Saeki	LP_Saeki	LAlv_Saeki	LHpro_Saeki	LHor_Saeki
+MaSC_Bpro_Saeki	Basal_Saeki	LAlvpro_Saeki	LAlv_Saeki	LHSpro_Saeki	LHS_Saeki
 Rbp1	Krt14	Hmgb2	Spp1	Upk3a	Ly6d
 Serpinf1	Krt17	2810417H13Rik	Trf	2810417H13Rik	Gpx3
 Igfbp2	Cxcl14	Stmn1	Lalba	Ube2c	Ptn
