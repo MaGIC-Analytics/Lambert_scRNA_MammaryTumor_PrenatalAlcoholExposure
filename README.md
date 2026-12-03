@@ -1,5 +1,5 @@
 # Lambert_scRNA_MammaryTumor_PrenatalAlcoholExposure
-![GitHub last commit](https://img.shields.io/github/last-commit/MaGIC-Analytics/Lambert_scRNA_MammaryTumor_AlcoholExposure)
+![GitHub last commit](https://img.shields.io/github/last-commit/MaGIC-Analytics/Lambert_scRNA_MammaryTumor_PrenatalAlcoholExposure)
 [![run with docker](https://img.shields.io/badge/run%20with-docker-0db7ed?labelColor=000000&logo=docker)](https://www.docker.com/)
 [![run with RStudio](https://img.shields.io/badge/RStudio-75AADB?style=for-the-badge&logo=RStudio&logoColor=white)](https://posit.co/products/open-source/rstudio/)
 
